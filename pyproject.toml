@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linux-doctor"
+dynamic = ["version"]
+description = "An offline Linux helper: explains errors, commands and common tasks. No AI model or internet needed."
+readme = "README.md"
+requires-python = ">=3.6"
+dependencies = []
+
+[project.scripts]
+ldoc = "linuxdoctor.cli:run"
+
+[tool.setuptools]
+packages = ["linuxdoctor"]
+
+[tool.setuptools.package-data]
+linuxdoctor = ["data/*.json"]
+
+[tool.setuptools.dynamic]
+version = {attr = "linuxdoctor.__version__"}

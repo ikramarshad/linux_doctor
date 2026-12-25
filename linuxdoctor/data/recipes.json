@@ -1,0 +1,1735 @@
+[
+ {
+  "id": "disk-full",
+  "title": "Free up disk space",
+  "questions": [
+   "disk is full",
+   "how do I free disk space",
+   "storage full what to delete",
+   "hard drive almost full",
+   "clean up disk",
+   "low disk space warning",
+   "disk bhar gaya",
+   "space khatam ho gayi"
+  ],
+  "keywords": [
+   "disk",
+   "full",
+   "space",
+   "clean",
+   "free"
+  ],
+  "steps": [
+   {
+    "do": "See which disk is full:",
+    "cmd": "df -h"
+   },
+   {
+    "do": "Find the biggest folders on that disk (change / to the full mount point):",
+    "cmd": "sudo du -xh / -d 2 2>/dev/null | sort -h | tail -20"
+   },
+   {
+    "do": "Clean the package cache and unused packages:",
+    "cmd": {
+     "debian": "sudo apt clean && sudo apt autoremove --purge",
+     "rhel": "sudo dnf clean all && sudo dnf autoremove",
+     "arch": "sudo pacman -Sc && sudo pacman -Rns $(pacman -Qdtq)",
+     "suse": "sudo zypper clean -a"
+    }
+   },
+   {
+    "do": "Shrink the system logs:",
+    "cmd": "sudo journalctl --vacuum-size=200M"
+   },
+   {
+    "do": "Empty your trash and caches:",
+    "cmd": "rm -rf ~/.local/share/Trash/* ~/.cache/thumbnails/*"
+   },
+   {
+    "do": "If you use snaps, Flatpak or Docker, clean them too:",
+    "cmd": "flatpak uninstall --unused; docker system prune"
+   },
+   {
+    "do": "For a visual browser of what uses space, use ncdu:",
+    "cmd": "sudo ncdu -x /"
+   }
+  ],
+  "see": [
+   "df",
+   "du",
+   "ncdu",
+   "journalctl"
+  ]
+ },
+ {
+  "id": "find-large-files",
+  "title": "Find the biggest files",
+  "questions": [
+   "find large files",
+   "which files are taking space",
+   "biggest files on disk",
+   "show files bigger than 1gb",
+   "sab se bari files"
+  ],
+  "keywords": [
+   "large",
+   "big",
+   "file",
+   "find",
+   "size"
+  ],
+  "steps": [
+   {
+    "do": "Files bigger than 500 MB on the system disk:",
+    "cmd": "sudo find / -xdev -type f -size +500M -exec ls -lh {} + 2>/dev/null | sort -k5 -h"
+   },
+   {
+    "do": "The 20 biggest files in your home:",
+    "cmd": "find ~ -type f -printf '%s\\t%p\\n' 2>/dev/null | sort -n | tail -20 | numfmt --field=1 --to=iec"
+   },
+   {
+    "do": "Biggest folders here:",
+    "cmd": "du -sh * .[!.]* 2>/dev/null | sort -h | tail"
+   }
+  ],
+  "see": [
+   "find",
+   "du",
+   "ncdu"
+  ]
+ },
+ {
+  "id": "inodes-full",
+  "title": "Disk shows free space but says it is full (inodes)",
+  "questions": [
+   "no space left but df shows free space",
+   "inodes full",
+   "too many small files",
+   "df -i 100%"
+  ],
+  "keywords": [
+   "inode",
+   "full",
+   "small files"
+  ],
+  "steps": [
+   {
+    "do": "Confirm inodes are the problem:",
+    "cmd": "df -i"
+   },
+   {
+    "do": "Find which folder has the most files:",
+    "cmd": "sudo find / -xdev -type f 2>/dev/null | cut -d/ -f2,3 | sort | uniq -c | sort -rn | head"
+   },
+   {
+    "do": "Usual suspects: session files, mail queues, cache folders, old kernels' headers. Delete old files in the guilty folder, e.g. older than 7 days:",
+    "cmd": "sudo find /path/to/folder -type f -mtime +7 -delete"
+   }
+  ],
+  "see": [
+   "df",
+   "find"
+  ]
+ },
+ {
+  "id": "big-logs",
+  "title": "Logs are using too much space",
+  "questions": [
+   "var log is huge",
+   "logs taking space",
+   "clear logs",
+   "journal too big",
+   "delete old logs"
+  ],
+  "keywords": [
+   "log",
+   "large",
+   "clean",
+   "journal"
+  ],
+  "steps": [
+   {
+    "do": "See what is big in /var/log:",
+    "cmd": "sudo du -sh /var/log/* | sort -h | tail"
+   },
+   {
+    "do": "Shrink the systemd journal:",
+    "cmd": "sudo journalctl --vacuum-size=200M"
+   },
+   {
+    "do": "Limit it for the future: set SystemMaxUse=200M in /etc/systemd/journald.conf, then:",
+    "cmd": "sudo systemctl restart systemd-journald"
+   },
+   {
+    "do": "Empty one huge log file without breaking the program writing to it (do not rm it):",
+    "cmd": "sudo truncate -s 0 /var/log/BIGFILE.log"
+   },
+   {
+    "do": "Make sure logrotate runs:",
+    "cmd": "sudo logrotate -d /etc/logrotate.conf 2>&1 | tail"
+   }
+  ],
+  "see": [
+   "journalctl"
+  ]
+ },
+ {
+  "id": "slow-system",
+  "title": "My computer is slow",
+  "questions": [
+   "system is slow",
+   "computer is very slow",
+   "linux running slow",
+   "laptop hangs",
+   "pc freezes",
+   "why is everything lagging",
+   "system bohat slow hai"
+  ],
+  "keywords": [
+   "slow",
+   "performance",
+   "freeze"
+  ],
+  "steps": [
+   {
+    "do": "See what uses CPU and memory right now (press M to sort by memory, P by CPU, q to quit):",
+    "cmd": "top"
+   },
+   {
+    "do": "Check memory and swap. If 'available' is near zero and swap is busy, you are out of RAM:",
+    "cmd": "free -h"
+   },
+   {
+    "do": "Check load against your CPU count:",
+    "cmd": "uptime; nproc"
+   },
+   {
+    "do": "Check if the disk is the bottleneck (high 'wa' column):",
+    "cmd": "vmstat 1 5"
+   },
+   {
+    "do": "Check the disk is not full:",
+    "cmd": "df -h"
+   },
+   {
+    "do": "See what starts at boot and slows it:",
+    "cmd": "systemd-analyze blame | head -15"
+   },
+   {
+    "do": "Check the CPU is not overheating (throttling):",
+    "cmd": "sensors"
+   },
+   {
+    "do": "Close or stop the heavy program you found:",
+    "cmd": "kill <PID>"
+   }
+  ],
+  "see": [
+   "top",
+   "htop",
+   "free",
+   "vmstat",
+   "iostat"
+  ]
+ },
+ {
+  "id": "memory-full",
+  "title": "RAM is full",
+  "questions": [
+   "memory is full",
+   "ram usage high",
+   "out of memory",
+   "what is using my ram",
+   "add swap",
+   "increase swap"
+  ],
+  "keywords": [
+   "memory",
+   "full",
+   "swap"
+  ],
+  "intro": "Linux uses free RAM as cache, so 'used' looks high on healthy systems. Look at 'available'.",
+  "steps": [
+   {
+    "do": "How much is really available:",
+    "cmd": "free -h"
+   },
+   {
+    "do": "Top memory users:",
+    "cmd": "ps aux --sort=-%mem | head -10"
+   },
+   {
+    "do": "Add a 4 GB swap file as a cushion:",
+    "cmd": "sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
+   },
+   {
+    "do": "Keep it after reboot:",
+    "cmd": "echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab"
+   },
+   {
+    "do": "Check the OOM killer has not been stopping programs:",
+    "cmd": "sudo dmesg -T | grep -i 'killed process' | tail"
+   }
+  ],
+  "see": [
+   "free",
+   "ps",
+   "swapon"
+  ]
+ },
+ {
+  "id": "kill-process",
+  "title": "Stop a program that is stuck",
+  "questions": [
+   "how to kill a process",
+   "program not responding",
+   "app frozen how to close",
+   "force quit",
+   "end task linux",
+   "stop a running program"
+  ],
+  "keywords": [
+   "stop",
+   "process",
+   "frozen"
+  ],
+  "steps": [
+   {
+    "do": "Find its process ID (PID):",
+    "cmd": "pgrep -a firefox"
+   },
+   {
+    "do": "Ask it to stop:",
+    "cmd": "kill <PID>"
+   },
+   {
+    "do": "If it is still there after a few seconds, force it:",
+    "cmd": "kill -9 <PID>"
+   },
+   {
+    "do": "Stop all processes with a name:",
+    "cmd": "pkill firefox"
+   },
+   {
+    "do": "On a desktop, 'xkill' then click the frozen window. If the whole screen is frozen, press Ctrl+Alt+F3 for a text console, log in and kill it there."
+   }
+  ],
+  "see": [
+   "kill",
+   "pkill",
+   "pgrep",
+   "top"
+  ]
+ },
+ {
+  "id": "port-in-use",
+  "title": "Find what is using a port",
+  "questions": [
+   "what is using port 80",
+   "port already in use",
+   "which process is listening on port",
+   "check open ports",
+   "free a port"
+  ],
+  "keywords": [
+   "port",
+   "process",
+   "listen"
+  ],
+  "steps": [
+   {
+    "do": "All listening ports and their programs:",
+    "cmd": "sudo ss -ltnp"
+   },
+   {
+    "do": "One port (replace 8080):",
+    "cmd": "sudo lsof -i :8080"
+   },
+   {
+    "do": "Stop the program, or its service:",
+    "cmd": "sudo systemctl stop <service>   # or: kill <PID>"
+   }
+  ],
+  "see": [
+   "ss",
+   "lsof"
+  ]
+ },
+ {
+  "id": "open-port-firewall",
+  "title": "Open a port in the firewall",
+  "questions": [
+   "open port in firewall",
+   "allow port 8080",
+   "firewall blocking my app",
+   "allow http in firewall",
+   "open port 22"
+  ],
+  "keywords": [
+   "port",
+   "firewall",
+   "open",
+   "allow"
+  ],
+  "steps": [
+   {
+    "do": "Allow the port (example 8080/tcp):",
+    "cmd": {
+     "debian": "sudo ufw allow 8080/tcp && sudo ufw status",
+     "rhel": "sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload",
+     "suse": "sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload",
+     "arch": "sudo ufw allow 8080/tcp   # if you use ufw"
+    }
+   },
+   {
+    "do": "Make sure the app listens on all addresses (0.0.0.0), not just 127.0.0.1:",
+    "cmd": "sudo ss -ltnp | grep 8080"
+   },
+   {
+    "do": "On SELinux systems a service on a non-standard port also needs a label:",
+    "cmd": "sudo semanage port -a -t http_port_t -p tcp 8080"
+   },
+   {
+    "do": "On a cloud server, also open it in the provider's security group / firewall page."
+   }
+  ],
+  "see": [
+   "ufw",
+   "firewall-cmd"
+  ]
+ },
+ {
+  "id": "no-internet",
+  "title": "No internet connection",
+  "questions": [
+   "internet not working",
+   "no internet",
+   "wifi connected but no internet",
+   "network not working",
+   "cannot browse websites",
+   "internet nahi chal raha"
+  ],
+  "keywords": [
+   "network",
+   "internet",
+   "down"
+  ],
+  "steps": [
+   {
+    "do": "Do you have an IP address?",
+    "cmd": "ip -br addr"
+   },
+   {
+    "do": "Do you have a gateway (default route)?",
+    "cmd": "ip route | grep default"
+   },
+   {
+    "do": "Can you reach the gateway, then the internet by number?",
+    "cmd": "ping -c 3 $(ip route | awk '/default/{print $3; exit}'); ping -c 3 1.1.1.1"
+   },
+   {
+    "do": "If numbers work but names fail, DNS is the problem:",
+    "cmd": "getent hosts google.com || resolvectl status"
+   },
+   {
+    "do": "Restart networking:",
+    "cmd": "sudo systemctl restart NetworkManager"
+   },
+   {
+    "do": "Check Wi-Fi is not blocked:",
+    "cmd": "rfkill list; nmcli radio"
+   }
+  ],
+  "see": [
+   "ip",
+   "ping",
+   "nmcli",
+   "resolvectl"
+  ]
+ },
+ {
+  "id": "connect-wifi",
+  "title": "Connect to Wi-Fi from the terminal",
+  "questions": [
+   "connect to wifi terminal",
+   "how to join wifi command line",
+   "list wifi networks",
+   "wifi password command"
+  ],
+  "keywords": [
+   "network",
+   "connect"
+  ],
+  "steps": [
+   {
+    "do": "List networks:",
+    "cmd": "nmcli dev wifi list"
+   },
+   {
+    "do": "Connect (it asks for the password):",
+    "cmd": "nmcli dev wifi connect 'NETWORK-NAME' --ask"
+   },
+   {
+    "do": "Or use the simple text menu:",
+    "cmd": "nmtui"
+   },
+   {
+    "do": "Show the saved password of a network:",
+    "cmd": "nmcli -s -g 802-11-wireless-security.psk con show 'NETWORK-NAME'"
+   }
+  ],
+  "see": [
+   "nmcli",
+   "rfkill"
+  ]
+ },
+ {
+  "id": "static-ip",
+  "title": "Set a static IP address",
+  "questions": [
+   "set static ip",
+   "fixed ip address",
+   "change ip address",
+   "configure ip manually"
+  ],
+  "keywords": [
+   "ip",
+   "static",
+   "network"
+  ],
+  "steps": [
+   {
+    "do": "Find the connection name:",
+    "cmd": "nmcli con show"
+   },
+   {
+    "do": "Set address, gateway and DNS (adjust the numbers):",
+    "cmd": "nmcli con mod 'CONNECTION' ipv4.method manual ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns '1.1.1.1 8.8.8.8'"
+   },
+   {
+    "do": "Apply:",
+    "cmd": "nmcli con up 'CONNECTION'"
+   },
+   {
+    "do": "Ubuntu Server without NetworkManager uses netplan: edit /etc/netplan/*.yaml then:",
+    "cmd": "sudo netplan try"
+   }
+  ],
+  "warn": "On a remote server, a wrong address cuts your connection. 'netplan try' rolls back automatically if you lose access.",
+  "see": [
+   "nmcli",
+   "ip"
+  ]
+ },
+ {
+  "id": "my-ip",
+  "title": "Find my IP address",
+  "questions": [
+   "what is my ip",
+   "show ip address",
+   "find my ip",
+   "public ip address",
+   "local ip"
+  ],
+  "keywords": [
+   "ip"
+  ],
+  "steps": [
+   {
+    "do": "Local (network) addresses:",
+    "cmd": "ip -br addr   # or: hostname -I"
+   },
+   {
+    "do": "Public internet address (asks a website):",
+    "cmd": "curl -s https://ifconfig.me; echo"
+   }
+  ],
+  "see": [
+   "ip",
+   "hostname"
+  ]
+ },
+ {
+  "id": "change-dns",
+  "title": "Change DNS servers",
+  "questions": [
+   "change dns",
+   "set dns server",
+   "use google dns",
+   "use cloudflare dns",
+   "dns not working"
+  ],
+  "keywords": [
+   "dns",
+   "network"
+  ],
+  "steps": [
+   {
+    "do": "Find the connection:",
+    "cmd": "nmcli con show --active"
+   },
+   {
+    "do": "Set DNS servers and ignore the ones from the router:",
+    "cmd": "nmcli con mod 'CONNECTION' ipv4.dns '1.1.1.1 8.8.8.8' ipv4.ignore-auto-dns yes && nmcli con up 'CONNECTION'"
+   },
+   {
+    "do": "Check:",
+    "cmd": "resolvectl status | grep -i 'dns servers'"
+   },
+   {
+    "do": "Clear the cache:",
+    "cmd": "sudo resolvectl flush-caches"
+   }
+  ],
+  "see": [
+   "nmcli",
+   "resolvectl",
+   "dig"
+  ]
+ },
+ {
+  "id": "install-software",
+  "title": "Install a program",
+  "questions": [
+   "how to install software",
+   "install a program",
+   "install app linux",
+   "how to install package",
+   "software kaise install karein"
+  ],
+  "keywords": [
+   "install"
+  ],
+  "steps": [
+   {
+    "do": "Refresh the package list and search:",
+    "cmd": {
+     "debian": "sudo apt update && apt search NAME",
+     "rhel": "dnf search NAME",
+     "arch": "pacman -Ss NAME",
+     "suse": "zypper search NAME"
+    }
+   },
+   {
+    "do": "Install:",
+    "cmd": {
+     "debian": "sudo apt install NAME",
+     "rhel": "sudo dnf install NAME",
+     "arch": "sudo pacman -S NAME",
+     "suse": "sudo zypper install NAME"
+    }
+   },
+   {
+    "do": "A downloaded package file:",
+    "cmd": {
+     "debian": "sudo apt install ./file.deb",
+     "rhel": "sudo dnf install ./file.rpm",
+     "arch": "sudo pacman -U file.pkg.tar.zst",
+     "suse": "sudo zypper install ./file.rpm"
+    }
+   },
+   {
+    "do": "Desktop apps are also on Flathub or the Snap Store:",
+    "cmd": "flatpak install flathub APP-ID"
+   },
+   {
+    "do": "An AppImage just needs run permission:",
+    "cmd": "chmod +x App.AppImage && ./App.AppImage"
+   }
+  ],
+  "see": [
+   "apt",
+   "dnf",
+   "pacman",
+   "flatpak",
+   "snap"
+  ]
+ },
+ {
+  "id": "uninstall-software",
+  "title": "Uninstall a program",
+  "questions": [
+   "uninstall software",
+   "remove a program",
+   "delete an app",
+   "how to uninstall package"
+  ],
+  "keywords": [
+   "uninstall",
+   "delete"
+  ],
+  "steps": [
+   {
+    "do": "Find the exact package name:",
+    "cmd": {
+     "debian": "apt list --installed | grep -i NAME",
+     "rhel": "dnf list installed | grep -i NAME",
+     "arch": "pacman -Qs NAME",
+     "suse": "zypper search -i NAME"
+    }
+   },
+   {
+    "do": "Remove it (and leftovers):",
+    "cmd": {
+     "debian": "sudo apt purge NAME && sudo apt autoremove",
+     "rhel": "sudo dnf remove NAME",
+     "arch": "sudo pacman -Rns NAME",
+     "suse": "sudo zypper remove --clean-deps NAME"
+    }
+   },
+   {
+    "do": "Snaps and Flatpaks:",
+    "cmd": "sudo snap remove NAME; flatpak uninstall APP-ID"
+   }
+  ],
+  "warn": "Read the list of packages it will remove before you say yes; removing a core library can take the desktop with it.",
+  "see": [
+   "apt",
+   "dnf",
+   "pacman"
+  ]
+ },
+ {
+  "id": "update-system",
+  "title": "Update the whole system",
+  "questions": [
+   "how to update linux",
+   "update all packages",
+   "upgrade system",
+   "install updates",
+   "system update kaise karein"
+  ],
+  "keywords": [
+   "update"
+  ],
+  "steps": [
+   {
+    "do": "Update everything:",
+    "cmd": {
+     "debian": "sudo apt update && sudo apt upgrade",
+     "rhel": "sudo dnf upgrade --refresh",
+     "arch": "sudo pacman -Syu",
+     "suse": "sudo zypper refresh && sudo zypper update"
+    }
+   },
+   {
+    "do": "Update Flatpaks and snaps too:",
+    "cmd": "flatpak update; sudo snap refresh"
+   },
+   {
+    "do": "Check if a reboot is needed:",
+    "cmd": {
+     "debian": "[ -f /var/run/reboot-required ] && echo 'reboot needed'",
+     "rhel": "sudo dnf needs-restarting -r",
+     "arch": "echo 'reboot after kernel updates'",
+     "suse": "sudo zypper needs-rebooting"
+    }
+   }
+  ],
+  "see": [
+   "apt",
+   "dnf",
+   "pacman",
+   "zypper"
+  ]
+ },
+ {
+  "id": "service-failed",
+  "title": "A service is not running",
+  "questions": [
+   "service failed",
+   "service not starting",
+   "how to restart a service",
+   "nginx not running",
+   "check service status",
+   "start service at boot"
+  ],
+  "keywords": [
+   "service",
+   "start",
+   "failed"
+  ],
+  "steps": [
+   {
+    "do": "Look at its state and last messages:",
+    "cmd": "systemctl status NAME --no-pager -l"
+   },
+   {
+    "do": "Read its log since boot:",
+    "cmd": "journalctl -u NAME -b --no-pager | tail -40"
+   },
+   {
+    "do": "Restart it:",
+    "cmd": "sudo systemctl restart NAME"
+   },
+   {
+    "do": "Start it at every boot:",
+    "cmd": "sudo systemctl enable --now NAME"
+   },
+   {
+    "do": "See every failed service:",
+    "cmd": "systemctl --failed"
+   }
+  ],
+  "see": [
+   "systemctl",
+   "journalctl"
+  ]
+ },
+ {
+  "id": "create-service",
+  "title": "Run my program as a service (start at boot)",
+  "questions": [
+   "run script at boot",
+   "create systemd service",
+   "start my app automatically",
+   "keep program running after reboot",
+   "auto start script"
+  ],
+  "keywords": [
+   "service",
+   "boot",
+   "start"
+  ],
+  "steps": [
+   {
+    "do": "Create /etc/systemd/system/myapp.service with this content (adjust paths and user):",
+    "cmd": "[Unit]\nDescription=My app\nAfter=network-online.target\n\n[Service]\nUser=myuser\nWorkingDirectory=/opt/myapp\nExecStart=/usr/bin/python3 /opt/myapp/app.py\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target"
+   },
+   {
+    "do": "Load it and start it now and at boot:",
+    "cmd": "sudo systemctl daemon-reload && sudo systemctl enable --now myapp"
+   },
+   {
+    "do": "Check it and read its output:",
+    "cmd": "systemctl status myapp; journalctl -u myapp -f"
+   }
+  ],
+  "see": [
+   "systemctl",
+   "journalctl"
+  ]
+ },
+ {
+  "id": "schedule-job",
+  "title": "Run a command on a schedule",
+  "questions": [
+   "run script every day",
+   "schedule a task",
+   "cron job example",
+   "run command every 5 minutes",
+   "automatic backup every night"
+  ],
+  "keywords": [
+   "schedule",
+   "time",
+   "repeat"
+  ],
+  "steps": [
+   {
+    "do": "Open your schedule:",
+    "cmd": "crontab -e"
+   },
+   {
+    "do": "Add a line: minute hour day month weekday command. Every day at 2 AM, logging output:",
+    "cmd": "0 2 * * * /home/me/backup.sh >> /home/me/backup.log 2>&1"
+   },
+   {
+    "do": "More patterns: */5 * * * * = every 5 minutes; 0 9 * * 1-5 = weekdays 9 AM; @reboot = at boot."
+   },
+   {
+    "do": "Check it was saved:",
+    "cmd": "crontab -l"
+   }
+  ],
+  "warn": "Use full paths in cron jobs; cron does not load your normal PATH.",
+  "see": [
+   "crontab",
+   "at"
+  ]
+ },
+ {
+  "id": "add-user",
+  "title": "Add a new user (with or without admin rights)",
+  "questions": [
+   "create new user",
+   "add user linux",
+   "give user sudo",
+   "make user admin",
+   "new account"
+  ],
+  "keywords": [
+   "user",
+   "create"
+  ],
+  "steps": [
+   {
+    "do": "Create the user with a home folder:",
+    "cmd": {
+     "debian": "sudo adduser NAME",
+     "rhel": "sudo useradd -m NAME && sudo passwd NAME",
+     "arch": "sudo useradd -m -s /bin/bash NAME && sudo passwd NAME",
+     "suse": "sudo useradd -m NAME && sudo passwd NAME"
+    }
+   },
+   {
+    "do": "Give admin (sudo) rights if needed:",
+    "cmd": {
+     "debian": "sudo usermod -aG sudo NAME",
+     "rhel": "sudo usermod -aG wheel NAME",
+     "arch": "sudo usermod -aG wheel NAME",
+     "suse": "sudo usermod -aG wheel NAME"
+    }
+   },
+   {
+    "do": "Check:",
+    "cmd": "id NAME"
+   }
+  ],
+  "see": [
+   "useradd",
+   "usermod",
+   "passwd"
+  ]
+ },
+ {
+  "id": "reset-password",
+  "title": "Reset a forgotten password",
+  "questions": [
+   "forgot password",
+   "reset user password",
+   "forgot root password",
+   "change someone's password",
+   "cannot login password"
+  ],
+  "keywords": [
+   "password",
+   "reset"
+  ],
+  "steps": [
+   {
+    "do": "If another admin account works, reset it from there:",
+    "cmd": "sudo passwd USERNAME"
+   },
+   {
+    "do": "If you forgot your only admin password: reboot, at the GRUB menu press 'e', go to the line starting with 'linux' and add at the end:",
+    "cmd": "init=/bin/bash"
+   },
+   {
+    "do": "Press Ctrl+X to boot. Then make the disk writable and set the password:",
+    "cmd": "mount -o remount,rw / && passwd USERNAME"
+   },
+   {
+    "do": "On SELinux systems (Red Hat, Fedora) also run this before rebooting:",
+    "cmd": "touch /.autorelabel"
+   },
+   {
+    "do": "Restart:",
+    "cmd": "exec /sbin/init   # or force a reboot"
+   }
+  ],
+  "warn": "This only works with physical access and if the disk is not encrypted; that is by design.",
+  "see": [
+   "passwd"
+  ]
+ },
+ {
+  "id": "permissions-basics",
+  "title": "Understand and fix file permissions",
+  "questions": [
+   "what does chmod 755 mean",
+   "how do permissions work",
+   "make file executable",
+   "make folder private",
+   "rwx meaning",
+   "give write permission"
+  ],
+  "keywords": [
+   "permission",
+   "chmod",
+   "executable"
+  ],
+  "intro": "Each file has an owner, a group and others. Each can have r (read, 4), w (write, 2), x (run, or enter a folder, 1). 755 = rwx r-x r-x. 644 = rw- r-- r--. 600 = rw- --- ---.",
+  "steps": [
+   {
+    "do": "See permissions:",
+    "cmd": "ls -l file"
+   },
+   {
+    "do": "Make a script runnable:",
+    "cmd": "chmod +x script.sh"
+   },
+   {
+    "do": "A file only you can read/write:",
+    "cmd": "chmod 600 file"
+   },
+   {
+    "do": "Normal for folders and files of a website:",
+    "cmd": "find site -type d -exec chmod 755 {} + && find site -type f -exec chmod 644 {} +"
+   },
+   {
+    "do": "Give a file to another user:",
+    "cmd": "sudo chown USER:GROUP file"
+   }
+  ],
+  "see": [
+   "chmod",
+   "chown",
+   "umask"
+  ]
+ },
+ {
+  "id": "ssh-key-setup",
+  "title": "Log in to a server with an SSH key (no password)",
+  "questions": [
+   "setup ssh key",
+   "passwordless ssh",
+   "ssh without password",
+   "add ssh key to server",
+   "generate ssh key"
+  ],
+  "keywords": [
+   "ssh",
+   "key",
+   "passwordless",
+   "key login",
+   "no password"
+  ],
+  "steps": [
+   {
+    "do": "Make a key on YOUR computer (press Enter to accept the default file; a passphrase is recommended):",
+    "cmd": "ssh-keygen -t ed25519"
+   },
+   {
+    "do": "Copy it to the server:",
+    "cmd": "ssh-copy-id user@server"
+   },
+   {
+    "do": "Log in, it should not ask the server password now:",
+    "cmd": "ssh user@server"
+   },
+   {
+    "do": "Optional: turn off password logins on the server. Set 'PasswordAuthentication no' in /etc/ssh/sshd_config, then test and restart:",
+    "cmd": "sudo sshd -t && sudo systemctl restart ssh 2>/dev/null || sudo systemctl restart sshd"
+   }
+  ],
+  "warn": "Keep your current session open until you have tested the key login in a second window.",
+  "see": [
+   "ssh-keygen",
+   "ssh"
+  ]
+ },
+ {
+  "id": "secure-ssh",
+  "title": "Secure an SSH server",
+  "questions": [
+   "secure ssh server",
+   "harden ssh",
+   "stop ssh brute force",
+   "change ssh port",
+   "disable root login"
+  ],
+  "keywords": [
+   "ssh",
+   "security"
+  ],
+  "steps": [
+   {
+    "do": "Set up key login first (see 'ldoc recipe ssh-key-setup')."
+   },
+   {
+    "do": "In /etc/ssh/sshd_config set:",
+    "cmd": "PermitRootLogin no\nPasswordAuthentication no\nMaxAuthTries 3"
+   },
+   {
+    "do": "Test the config and restart:",
+    "cmd": "sudo sshd -t && (sudo systemctl restart ssh 2>/dev/null || sudo systemctl restart sshd)"
+   },
+   {
+    "do": "Install fail2ban to ban repeated failed logins:",
+    "cmd": {
+     "debian": "sudo apt install fail2ban",
+     "rhel": "sudo dnf install epel-release && sudo dnf install fail2ban && sudo systemctl enable --now fail2ban",
+     "arch": "sudo pacman -S fail2ban && sudo systemctl enable --now fail2ban",
+     "suse": "sudo zypper install fail2ban && sudo systemctl enable --now fail2ban"
+    }
+   },
+   {
+    "do": "Allow only ssh through the firewall first, then turn the firewall on:",
+    "cmd": {
+     "debian": "sudo ufw allow OpenSSH && sudo ufw enable",
+     "rhel": "sudo firewall-cmd --list-services",
+     "arch": "sudo ufw allow OpenSSH && sudo ufw enable",
+     "suse": "sudo firewall-cmd --list-services"
+    }
+   }
+  ],
+  "warn": "Keep one session open while changing ssh settings so a mistake does not lock you out.",
+  "see": [
+   "ssh",
+   "fail2ban-client",
+   "ufw"
+  ]
+ },
+ {
+  "id": "copy-to-server",
+  "title": "Copy files to or from another computer",
+  "questions": [
+   "copy file to server",
+   "transfer files over ssh",
+   "upload folder to server",
+   "download file from server",
+   "sync folder to remote"
+  ],
+  "keywords": [
+   "copy",
+   "ssh",
+   "file"
+  ],
+  "steps": [
+   {
+    "do": "One file up:",
+    "cmd": "scp file.zip user@server:/home/user/"
+   },
+   {
+    "do": "A folder down:",
+    "cmd": "scp -r user@server:/var/www/site ./site"
+   },
+   {
+    "do": "Big or many files, resumable and only changes:",
+    "cmd": "rsync -avhP folder/ user@server:/backup/folder/"
+   }
+  ],
+  "see": [
+   "scp",
+   "rsync"
+  ]
+ },
+ {
+  "id": "backup-folder",
+  "title": "Back up a folder",
+  "questions": [
+   "how to backup files",
+   "backup home folder",
+   "backup to usb drive",
+   "make a backup",
+   "compress folder for backup"
+  ],
+  "keywords": [
+   "backup",
+   "copy",
+   "archive"
+  ],
+  "steps": [
+   {
+    "do": "Mirror to a USB or second disk (only changes are copied next time):",
+    "cmd": "rsync -avhP ~/Documents/ /media/$USER/USB/Documents/"
+   },
+   {
+    "do": "Or one compressed file with today's date:",
+    "cmd": "tar -czf backup-$(date +%F).tar.gz ~/Documents"
+   },
+   {
+    "do": "Check the archive can be read:",
+    "cmd": "tar -tzf backup-$(date +%F).tar.gz | head"
+   },
+   {
+    "do": "Run it every night (see 'ldoc recipe schedule-job')."
+   }
+  ],
+  "see": [
+   "rsync",
+   "tar",
+   "crontab"
+  ]
+ },
+ {
+  "id": "extract-archive",
+  "title": "Extract or create zip / tar files",
+  "questions": [
+   "how to extract tar.gz",
+   "unzip a file",
+   "open tar file",
+   "how to compress a folder",
+   "extract rar",
+   "zip folder"
+  ],
+  "keywords": [
+   "archive",
+   "extract",
+   "compress"
+  ],
+  "steps": [
+   {
+    "do": "Extract .tar.gz, .tgz, .tar.xz, .tar.bz2, .tar.zst:",
+    "cmd": "tar -xf file.tar.gz"
+   },
+   {
+    "do": "Extract .zip:",
+    "cmd": "unzip file.zip -d folder"
+   },
+   {
+    "do": "Extract .7z or .rar (needs p7zip / 7zip package):",
+    "cmd": "7z x file.7z"
+   },
+   {
+    "do": "Make a .tar.gz:",
+    "cmd": "tar -czf folder.tar.gz folder/"
+   },
+   {
+    "do": "Make a .zip:",
+    "cmd": "zip -r folder.zip folder/"
+   }
+  ],
+  "see": [
+   "tar",
+   "zip",
+   "gzip"
+  ]
+ },
+ {
+  "id": "search-text-in-files",
+  "title": "Search for text inside files",
+  "questions": [
+   "find text in files",
+   "search inside files",
+   "which file contains word",
+   "grep recursively",
+   "search string in folder"
+  ],
+  "keywords": [
+   "find",
+   "text",
+   "file"
+  ],
+  "steps": [
+   {
+    "do": "Every line with the word, in all files below here, with line numbers:",
+    "cmd": "grep -rn 'word' ."
+   },
+   {
+    "do": "Ignore case, only list file names:",
+    "cmd": "grep -ril 'word' ."
+   },
+   {
+    "do": "Only some file types:",
+    "cmd": "grep -rn --include='*.conf' 'listen' /etc"
+   }
+  ],
+  "see": [
+   "grep",
+   "find"
+  ]
+ },
+ {
+  "id": "find-file",
+  "title": "Find a file by name",
+  "questions": [
+   "find file by name",
+   "where is my file",
+   "search for a file",
+   "locate file",
+   "lost a file"
+  ],
+  "keywords": [
+   "find",
+   "file"
+  ],
+  "steps": [
+   {
+    "do": "In your home, ignoring case:",
+    "cmd": "find ~ -iname '*report*' 2>/dev/null"
+   },
+   {
+    "do": "Anywhere, fast (uses an index):",
+    "cmd": "locate -i report"
+   },
+   {
+    "do": "Files changed in the last day:",
+    "cmd": "find ~ -type f -mtime -1 2>/dev/null"
+   }
+  ],
+  "see": [
+   "find",
+   "locate"
+  ]
+ },
+ {
+  "id": "mount-usb",
+  "title": "Use a USB drive or another disk",
+  "questions": [
+   "mount usb drive",
+   "usb not showing",
+   "access external hard drive",
+   "mount ntfs drive",
+   "how to mount disk",
+   "format usb"
+  ],
+  "keywords": [
+   "disk",
+   "usb",
+   "mount"
+  ],
+  "steps": [
+   {
+    "do": "Plug it in and find its name (e.g. sdb1):",
+    "cmd": "lsblk -f"
+   },
+   {
+    "do": "Mount it:",
+    "cmd": "sudo mkdir -p /mnt/usb && sudo mount /dev/sdb1 /mnt/usb"
+   },
+   {
+    "do": "For exFAT/NTFS you may need the tools:",
+    "cmd": {
+     "debian": "sudo apt install exfatprogs ntfs-3g",
+     "rhel": "sudo dnf install exfatprogs ntfs-3g",
+     "arch": "sudo pacman -S exfatprogs ntfs-3g",
+     "suse": "sudo zypper install exfatprogs ntfs-3g"
+    }
+   },
+   {
+    "do": "When done, unmount before unplugging:",
+    "cmd": "sudo umount /mnt/usb"
+   },
+   {
+    "do": "If it does not show at all, look at the kernel messages right after plugging it in:",
+    "cmd": "sudo dmesg -T | tail -20"
+   }
+  ],
+  "see": [
+   "lsblk",
+   "mount",
+   "umount"
+  ]
+ },
+ {
+  "id": "bootable-usb",
+  "title": "Make a bootable USB from an ISO",
+  "questions": [
+   "create bootable usb",
+   "write iso to usb",
+   "make live usb",
+   "burn iso"
+  ],
+  "keywords": [
+   "usb",
+   "boot",
+   "iso"
+  ],
+  "steps": [
+   {
+    "do": "Find the USB stick's name (the whole disk, e.g. sdb, not sdb1):",
+    "cmd": "lsblk -d -o NAME,SIZE,MODEL"
+   },
+   {
+    "do": "Unmount its partitions:",
+    "cmd": "sudo umount /dev/sdX* 2>/dev/null"
+   },
+   {
+    "do": "Write the ISO:",
+    "cmd": "sudo dd if=file.iso of=/dev/sdX bs=4M status=progress conv=fsync"
+   }
+  ],
+  "warn": "Everything on the stick is erased, and a wrong sdX erases a different disk. Check the size and model twice. Graphical tools like GNOME Disks or Fedora Media Writer are safer.",
+  "see": [
+   "dd",
+   "lsblk"
+  ]
+ },
+ {
+  "id": "check-disk-health",
+  "title": "Check if a disk is failing",
+  "questions": [
+   "check hard disk health",
+   "is my ssd failing",
+   "disk errors",
+   "bad sectors",
+   "smart test"
+  ],
+  "keywords": [
+   "disk",
+   "health"
+  ],
+  "steps": [
+   {
+    "do": "Overall verdict:",
+    "cmd": "sudo smartctl -H /dev/sda"
+   },
+   {
+    "do": "Look at Reallocated_Sector_Ct, Current_Pending_Sector and (for NVMe) Percentage Used / Media Errors:",
+    "cmd": "sudo smartctl -a /dev/sda | less"
+   },
+   {
+    "do": "Run a short self-test, then read the result after 2 minutes:",
+    "cmd": "sudo smartctl -t short /dev/sda; sleep 130; sudo smartctl -l selftest /dev/sda"
+   },
+   {
+    "do": "Kernel disk errors:",
+    "cmd": "sudo dmesg -T | grep -iE 'i/o error|ata.*error|nvme.*error'"
+   }
+  ],
+  "see": [
+   "smartctl",
+   "dmesg"
+  ]
+ },
+ {
+  "id": "system-info",
+  "title": "See my system information",
+  "questions": [
+   "which linux version am i using",
+   "system information",
+   "check kernel version",
+   "how much ram do i have",
+   "what cpu do i have",
+   "hardware info"
+  ],
+  "keywords": [
+   "system",
+   "version",
+   "hardware",
+   "cpu",
+   "memory"
+  ],
+  "steps": [
+   {
+    "do": "Distro name and version:",
+    "cmd": "cat /etc/os-release"
+   },
+   {
+    "do": "Kernel and CPU type:",
+    "cmd": "uname -rm"
+   },
+   {
+    "do": "CPU:",
+    "cmd": "lscpu | head -15"
+   },
+   {
+    "do": "RAM and disks:",
+    "cmd": "free -h; lsblk -d -o NAME,SIZE,MODEL"
+   },
+   {
+    "do": "Graphics and network cards:",
+    "cmd": "lspci | grep -iE 'vga|3d|net'"
+   }
+  ],
+  "see": [
+   "uname",
+   "lscpu",
+   "lspci",
+   "free"
+  ]
+ },
+ {
+  "id": "check-logs",
+  "title": "Read the system logs to find a problem",
+  "questions": [
+   "where are the logs",
+   "check system logs",
+   "see errors in log",
+   "why did my system crash",
+   "view boot log",
+   "what happened before reboot"
+  ],
+  "keywords": [
+   "log",
+   "error"
+  ],
+  "steps": [
+   {
+    "do": "Errors since this boot:",
+    "cmd": "journalctl -p err -b --no-pager"
+   },
+   {
+    "do": "The end of the previous boot (useful after a crash):",
+    "cmd": "journalctl -b -1 -e"
+   },
+   {
+    "do": "Kernel messages (hardware, drivers):",
+    "cmd": "sudo dmesg -T | tail -50"
+   },
+   {
+    "do": "One service:",
+    "cmd": "journalctl -u NAME -b"
+   },
+   {
+    "do": "Classic log files:",
+    "cmd": "ls /var/log; sudo tail -f /var/log/syslog 2>/dev/null || sudo tail -f /var/log/messages"
+   }
+  ],
+  "see": [
+   "journalctl",
+   "dmesg"
+  ]
+ },
+ {
+  "id": "change-timezone",
+  "title": "Fix the time or time zone",
+  "questions": [
+   "change timezone",
+   "wrong time",
+   "set time zone",
+   "clock is wrong",
+   "sync time"
+  ],
+  "keywords": [
+   "time"
+  ],
+  "steps": [
+   {
+    "do": "Look at the current settings:",
+    "cmd": "timedatectl"
+   },
+   {
+    "do": "Find your zone name:",
+    "cmd": "timedatectl list-timezones | grep -iE 'karachi|dubai|riyadh|bahrain'"
+   },
+   {
+    "do": "Set it:",
+    "cmd": "sudo timedatectl set-timezone Asia/Karachi"
+   },
+   {
+    "do": "Turn on automatic sync:",
+    "cmd": "sudo timedatectl set-ntp true"
+   }
+  ],
+  "see": [
+   "timedatectl",
+   "date"
+  ]
+ },
+ {
+  "id": "zombie-process",
+  "title": "Deal with zombie processes",
+  "questions": [
+   "zombie process",
+   "defunct process",
+   "how to kill zombie"
+  ],
+  "keywords": [
+   "process",
+   "zombie"
+  ],
+  "steps": [
+   {
+    "do": "List them with their parent:",
+    "cmd": "ps -eo pid,ppid,stat,comm | awk '$3 ~ /Z/'"
+   },
+   {
+    "do": "Restart or stop the parent (PPID); zombies vanish with it:",
+    "cmd": "kill <PPID>"
+   }
+  ],
+  "see": [
+   "ps",
+   "kill"
+  ]
+ },
+ {
+  "id": "run-in-background",
+  "title": "Keep a command running after closing the terminal",
+  "questions": [
+   "run command in background",
+   "keep running after logout",
+   "ssh disconnect kills my process",
+   "long running command on server"
+  ],
+  "keywords": [
+   "process",
+   "background",
+   "ssh"
+  ],
+  "steps": [
+   {
+    "do": "Best: start a tmux session, run the job, detach with Ctrl+B then d:",
+    "cmd": "tmux new -s job"
+   },
+   {
+    "do": "Come back later:",
+    "cmd": "tmux attach -t job"
+   },
+   {
+    "do": "Quick way without tmux:",
+    "cmd": "nohup ./long-task.sh > task.log 2>&1 &"
+   },
+   {
+    "do": "Already running? Press Ctrl+Z, then:",
+    "cmd": "bg; disown"
+   }
+  ],
+  "see": [
+   "tmux",
+   "nohup",
+   "jobs"
+  ]
+ },
+ {
+  "id": "add-to-path",
+  "title": "Add a folder to PATH",
+  "questions": [
+   "add to path",
+   "command installed but not found",
+   "set path variable",
+   "permanent path"
+  ],
+  "keywords": [
+   "path",
+   "command"
+  ],
+  "steps": [
+   {
+    "do": "For this terminal only:",
+    "cmd": "export PATH=\"$HOME/.local/bin:$PATH\""
+   },
+   {
+    "do": "For good (bash), add it to ~/.bashrc and reload:",
+    "cmd": "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc && source ~/.bashrc"
+   },
+   {
+    "do": "Check:",
+    "cmd": "echo $PATH; which mytool"
+   }
+  ],
+  "see": [
+   "export",
+   "which",
+   "source"
+  ]
+ },
+ {
+  "id": "web-server",
+  "title": "Set up a simple web server",
+  "questions": [
+   "install web server",
+   "setup nginx",
+   "host a website",
+   "install apache",
+   "serve a folder over http"
+  ],
+  "keywords": [
+   "web",
+   "server",
+   "install"
+  ],
+  "steps": [
+   {
+    "do": "For a quick test, serve the current folder:",
+    "cmd": "python3 -m http.server 8000"
+   },
+   {
+    "do": "Install nginx:",
+    "cmd": {
+     "debian": "sudo apt install nginx",
+     "rhel": "sudo dnf install nginx",
+     "arch": "sudo pacman -S nginx",
+     "suse": "sudo zypper install nginx"
+    }
+   },
+   {
+    "do": "Start it now and at boot:",
+    "cmd": "sudo systemctl enable --now nginx"
+   },
+   {
+    "do": "Open the firewall for web traffic:",
+    "cmd": {
+     "debian": "sudo ufw allow 'Nginx Full'",
+     "rhel": "sudo firewall-cmd --add-service=http --add-service=https --permanent && sudo firewall-cmd --reload",
+     "arch": "sudo ufw allow 80,443/tcp",
+     "suse": "sudo firewall-cmd --add-service=http --add-service=https --permanent && sudo firewall-cmd --reload"
+    }
+   },
+   {
+    "do": "Test:",
+    "cmd": "curl -I http://localhost"
+   }
+  ],
+  "see": [
+   "systemctl",
+   "ufw",
+   "firewall-cmd"
+  ]
+ },
+ {
+  "id": "boot-problem",
+  "title": "Linux will not boot",
+  "questions": [
+   "linux not booting",
+   "stuck at boot",
+   "black screen after boot",
+   "grub missing",
+   "emergency mode at boot",
+   "boot failed"
+  ],
+  "keywords": [
+   "boot",
+   "fail"
+  ],
+  "steps": [
+   {
+    "do": "At the GRUB menu try 'Advanced options' and an older kernel. If that works, the newest kernel or its drivers are the problem."
+   },
+   {
+    "do": "If you get emergency mode, check /etc/fstab against real disks:",
+    "cmd": "cat /etc/fstab; lsblk -f"
+   },
+   {
+    "do": "Black screen with a desktop? Switch to a text console with Ctrl+Alt+F3, log in, and read the errors:",
+    "cmd": "journalctl -b -p err --no-pager | tail -40"
+   },
+   {
+    "do": "GRUB rescue or missing GRUB: boot a live USB and reinstall GRUB (paste the GRUB error into ldoc for the steps)."
+   },
+   {
+    "do": "After a boot that worked, see what failed in the last bad one:",
+    "cmd": "journalctl -b -1 -p err"
+   }
+  ],
+  "see": [
+   "journalctl",
+   "lsblk",
+   "fstab"
+  ]
+ },
+ {
+  "id": "cpu-temperature",
+  "title": "Check CPU temperature and overheating",
+  "questions": [
+   "cpu temperature",
+   "laptop overheating",
+   "check temperature",
+   "fan always running",
+   "pc getting hot"
+  ],
+  "keywords": [
+   "temperature",
+   "cpu"
+  ],
+  "steps": [
+   {
+    "do": "Install sensors and read temperatures:",
+    "cmd": {
+     "debian": "sudo apt install lm-sensors && sensors",
+     "rhel": "sudo dnf install lm_sensors && sensors",
+     "arch": "sudo pacman -S lm_sensors && sensors",
+     "suse": "sudo zypper install sensors && sensors"
+    }
+   },
+   {
+    "do": "See what is making the CPU work:",
+    "cmd": "top -o %CPU"
+   },
+   {
+    "do": "Laptops: power profiles help:",
+    "cmd": "powerprofilesctl set power-saver"
+   },
+   {
+    "do": "Clean dust from fans; above about 90 C under normal use is too hot."
+   }
+  ],
+  "see": [
+   "sensors",
+   "top"
+  ]
+ }
+]

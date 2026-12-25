@@ -1,0 +1,3226 @@
+[
+ {
+  "id": "command-not-found",
+  "title": "Command '{1}' not found",
+  "patterns": [
+   "(?:bash|zsh|sh|fish)?:?\\s*(?:line \\d+: )?([\\w.+-]+): command not found",
+   "Command '([\\w.+-]+)' not found",
+   "([\\w.+-]+): not found$",
+   "Unknown command:? '?([\\w.+-]+)"
+  ],
+  "keywords": [
+   "command not found",
+   "missing program"
+  ],
+  "cause": "The shell searched every folder in your PATH and found no program called '{1}'. Either it is not installed, the name is misspelled, or it is installed somewhere that is not in PATH.",
+  "steps": [
+   {
+    "do": "Check the spelling. Linux names are case-sensitive: 'Ls' is not 'ls'."
+   },
+   {
+    "do": "See if it is installed anywhere:",
+    "cmd": "type -a {1}; ls /usr/local/bin /usr/bin /sbin 2>/dev/null | grep -i {1}"
+   },
+   {
+    "do": "Install it with your package manager. The package name is usually the same as the command:",
+    "cmd": {
+     "debian": "sudo apt update && sudo apt install {1}",
+     "rhel": "sudo dnf install {1}",
+     "arch": "sudo pacman -S {1}",
+     "suse": "sudo zypper install {1}"
+    }
+   },
+   {
+    "do": "If the package has a different name, ask the package manager which package gives this command:",
+    "cmd": {
+     "debian": "apt-file search bin/{1}   # first: sudo apt install apt-file && sudo apt-file update",
+     "rhel": "dnf provides '*/bin/{1}'",
+     "arch": "pacman -F {1}   # first: sudo pacman -Fy",
+     "suse": "zypper search --provides {1}"
+    }
+   },
+   {
+    "do": "If you installed it yourself (pip, npm, a script) the folder may be missing from PATH. Add it for this session, then add the same line to ~/.bashrc:",
+    "cmd": "export PATH=\"$HOME/.local/bin:$PATH\""
+   }
+  ],
+  "see": [
+   "which",
+   "type",
+   "apt",
+   "dnf"
+  ]
+ },
+ {
+  "id": "permission-denied-file",
+  "title": "Permission denied",
+  "patterns": [
+   "(?:^|: )(\\S+): Permission denied",
+   "Permission denied"
+  ],
+  "keywords": [
+   "permission denied",
+   "access denied",
+   "not allowed"
+  ],
+  "cause": "Your user does not have the right to read, write or run this file or folder. Linux checks the owner, the group and the rwx permission bits of every file.",
+  "steps": [
+   {
+    "do": "Look at who owns it and what is allowed (r = read, w = write, x = run/enter):",
+    "cmd": "ls -l {1}"
+   },
+   {
+    "do": "If it is a script you want to run, give it the run (x) permission:",
+    "cmd": "chmod +x {1}"
+   },
+   {
+    "do": "If it is a system file (in /etc, /var, /usr) run the command as administrator:",
+    "cmd": "sudo <your command>"
+   },
+   {
+    "do": "If the file is yours but owned by root (for example after using sudo by mistake), take it back:",
+    "cmd": "sudo chown $USER:$USER {1}"
+   },
+   {
+    "do": "If the file lives on a USB drive or a Windows partition mounted 'noexec', copy it to your home folder and run it there, or mount the drive without noexec.",
+    "cmd": "mount | grep noexec"
+   }
+  ],
+  "note": "Do not fix this with 'chmod 777'. It lets every user change the file and can break programs like ssh.",
+  "see": [
+   "chmod",
+   "chown",
+   "sudo",
+   "ls"
+  ],
+  "generic": true
+ },
+ {
+  "id": "sudoers",
+  "title": "User is not in the sudoers file",
+  "patterns": [
+   "is not in the sudoers file",
+   "is not allowed to run sudo",
+   "not in the sudoers"
+  ],
+  "keywords": [
+   "sudoers",
+   "sudo not allowed"
+  ],
+  "cause": "Your account is not allowed to use sudo. Only users in the admin group (sudo on Debian/Ubuntu, wheel on Red Hat/Fedora/Arch) can run commands as root.",
+  "steps": [
+   {
+    "do": "Log in as root, or as another user who has sudo:",
+    "cmd": "su -"
+   },
+   {
+    "do": "Add your user to the admin group (replace NAME):",
+    "cmd": {
+     "debian": "usermod -aG sudo NAME",
+     "rhel": "usermod -aG wheel NAME",
+     "arch": "usermod -aG wheel NAME   # and uncomment %wheel in visudo",
+     "suse": "usermod -aG wheel NAME"
+    }
+   },
+   {
+    "do": "Log out and log back in so the new group takes effect, then test:",
+    "cmd": "groups; sudo -v"
+   },
+   {
+    "do": "If you have no root password at all, boot into recovery mode (hold Shift or Esc at boot on Ubuntu) and choose 'root shell'."
+   }
+  ],
+  "note": "Always edit sudo rules with 'visudo'; it checks the file before saving so a typo cannot lock you out.",
+  "see": [
+   "sudo",
+   "usermod",
+   "su"
+  ]
+ },
+ {
+  "id": "no-such-file",
+  "title": "No such file or directory",
+  "patterns": [
+   "(\\S+): No such file or directory",
+   "cannot access '([^']+)': No such file",
+   "No such file or directory"
+  ],
+  "keywords": [
+   "no such file",
+   "file missing",
+   "path wrong"
+  ],
+  "cause": "The path you gave does not exist from where you are. Common reasons: a typo, the wrong current folder, a space in the name, or (for scripts) a Windows line ending in the first line.",
+  "steps": [
+   {
+    "do": "Check where you are and what is here:",
+    "cmd": "pwd; ls -la"
+   },
+   {
+    "do": "Names with spaces need quotes:",
+    "cmd": "cd \"My Folder\""
+   },
+   {
+    "do": "Search for the file by name:",
+    "cmd": "find ~ -iname '*{1}*' 2>/dev/null | head"
+   },
+   {
+    "do": "If a script you can see says 'No such file' when you run it, it probably has Windows line endings (CRLF). Fix them:",
+    "cmd": "sed -i 's/\\r$//' script.sh"
+   },
+   {
+    "do": "If a program you can see says this, it may be built for another CPU type (for example 32-bit or ARM). Check:",
+    "cmd": "file ./program"
+   }
+  ],
+  "see": [
+   "ls",
+   "find",
+   "pwd",
+   "file"
+  ],
+  "generic": true
+ },
+ {
+  "id": "apt-unable-locate",
+  "title": "E: Unable to locate package {1}",
+  "patterns": [
+   "Unable to locate package (\\S+)",
+   "Package '?(\\S+?)'? has no installation candidate",
+   "E: Package '([^']+)' has no installation candidate"
+  ],
+  "keywords": [
+   "apt",
+   "unable to locate package",
+   "no installation candidate"
+  ],
+  "cause": "apt does not know a package called '{1}'. Usually the package list is old, the name is different on your version, or the package lives in a repository you have not enabled (like universe on Ubuntu).",
+  "steps": [
+   {
+    "do": "Refresh the package list first:",
+    "cmd": "sudo apt update"
+   },
+   {
+    "do": "Search for the right name:",
+    "cmd": "apt search {1} | head -30"
+   },
+   {
+    "do": "On Ubuntu, many packages are in 'universe'. Enable it:",
+    "cmd": "sudo add-apt-repository universe && sudo apt update"
+   },
+   {
+    "do": "Check the name is correct for your release (some names change between versions):",
+    "cmd": "apt-cache policy {1}"
+   },
+   {
+    "do": "If it really is not packaged, look for a snap or flatpak:",
+    "cmd": "snap find {1}; flatpak search {1}"
+   }
+  ],
+  "see": [
+   "apt"
+  ]
+ },
+ {
+  "id": "dpkg-lock",
+  "title": "Could not get lock (apt or dpkg is busy)",
+  "patterns": [
+   "Could not get lock",
+   "Unable to acquire the dpkg frontend lock",
+   "dpkg frontend lock",
+   "is another process using it\\?",
+   "Waiting for cache lock"
+  ],
+  "keywords": [
+   "lock",
+   "dpkg",
+   "apt busy"
+  ],
+  "cause": "Another program is already installing or updating packages. Only one can run at a time. Often it is the automatic updater (unattended-upgrades) or a Software Center window.",
+  "steps": [
+   {
+    "do": "Wait a few minutes; automatic updates usually finish on their own. See what is running:",
+    "cmd": "ps aux | grep -E 'apt|dpkg|unattended' | grep -v grep"
+   },
+   {
+    "do": "If a real install is running, let it finish. If it is stuck for a long time, stop it by its PID:",
+    "cmd": "sudo kill <PID>"
+   },
+   {
+    "do": "Only when nothing apt or dpkg is running, finish any half-done install:",
+    "cmd": "sudo dpkg --configure -a"
+   },
+   {
+    "do": "Then try again:",
+    "cmd": "sudo apt update"
+   }
+  ],
+  "note": "Avoid deleting the lock files while apt is really running; it can corrupt the package database.",
+  "see": [
+   "apt",
+   "ps",
+   "kill"
+  ]
+ },
+ {
+  "id": "dpkg-interrupted",
+  "title": "dpkg was interrupted",
+  "patterns": [
+   "dpkg was interrupted",
+   "you must manually run 'sudo dpkg --configure -a'"
+  ],
+  "keywords": [
+   "dpkg interrupted",
+   "configure -a"
+  ],
+  "cause": "A package install stopped halfway (power cut, closed terminal, crash). dpkg refuses new work until the old job is finished.",
+  "steps": [
+   {
+    "do": "Finish the half-done work:",
+    "cmd": "sudo dpkg --configure -a"
+   },
+   {
+    "do": "Fix any missing dependencies:",
+    "cmd": "sudo apt --fix-broken install"
+   },
+   {
+    "do": "Update normally again:",
+    "cmd": "sudo apt update && sudo apt upgrade"
+   }
+  ],
+  "see": [
+   "apt",
+   "dpkg"
+  ]
+ },
+ {
+  "id": "apt-broken-deps",
+  "title": "Unmet dependencies / broken packages",
+  "patterns": [
+   "unmet dependencies",
+   "You have held broken packages",
+   "Depends: .* but it is not (?:going to be|installable)",
+   "dependency problems - leaving unconfigured",
+   "Try 'apt --fix-broken install'"
+  ],
+  "keywords": [
+   "unmet dependencies",
+   "broken packages",
+   "held packages",
+   "depends"
+  ],
+  "cause": "The package needs other packages in versions that cannot be installed together. This often comes from mixing repositories (PPAs, other releases) or a half-finished upgrade.",
+  "steps": [
+   {
+    "do": "Let apt try to repair things:",
+    "cmd": "sudo apt update && sudo apt --fix-broken install"
+   },
+   {
+    "do": "Finish any interrupted package setup:",
+    "cmd": "sudo dpkg --configure -a"
+   },
+   {
+    "do": "See which packages are held back on purpose:",
+    "cmd": "apt-mark showhold"
+   },
+   {
+    "do": "Ask apt why it cannot install (shows the conflicting versions):",
+    "cmd": "apt-cache policy <package>"
+   },
+   {
+    "do": "If a PPA caused it, remove the PPA and go back to the official versions:",
+    "cmd": "sudo apt install ppa-purge && sudo ppa-purge ppa:NAME/PPA"
+   }
+  ],
+  "note": "Never mix packages from a different Debian/Ubuntu release; it is the most common cause of this.",
+  "see": [
+   "apt",
+   "dpkg"
+  ]
+ },
+ {
+  "id": "apt-gpg-key",
+  "title": "NO_PUBKEY / repository is not signed",
+  "patterns": [
+   "NO_PUBKEY ([0-9A-F]+)",
+   "The following signatures couldn't be verified",
+   "is not signed",
+   "EXPKEYSIG",
+   "The repository '.*' is not signed"
+  ],
+  "keywords": [
+   "gpg",
+   "pubkey",
+   "signature",
+   "repository key"
+  ],
+  "cause": "apt cannot check that the packages from a repository are genuine, because it does not have (or has an expired copy of) that repository's signing key.",
+  "steps": [
+   {
+    "do": "Find which repository it is from the full message (the URL in the line)."
+   },
+   {
+    "do": "Get the key from the official website of that software and save it as a keyring (example layout):",
+    "cmd": "curl -fsSL https://EXAMPLE/key.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/NAME.gpg"
+   },
+   {
+    "do": "Point the repository line at that keyring, in /etc/apt/sources.list.d/NAME.list:",
+    "cmd": "deb [signed-by=/etc/apt/keyrings/NAME.gpg] https://EXAMPLE/repo stable main"
+   },
+   {
+    "do": "If you don't need that repository any more, remove its file instead:",
+    "cmd": "ls /etc/apt/sources.list.d/; sudo rm /etc/apt/sources.list.d/NAME.list"
+   },
+   {
+    "do": "Then:",
+    "cmd": "sudo apt update"
+   }
+  ],
+  "note": "apt-key is deprecated; use keyrings with signed-by as shown.",
+  "see": [
+   "apt",
+   "gpg"
+  ]
+ },
+ {
+  "id": "apt-release-file",
+  "title": "Repository does not have a Release file / 404 Not Found",
+  "patterns": [
+   "does not have a Release file",
+   "404\\s+Not Found",
+   "no longer has a Release file",
+   "Release file .* is not valid yet",
+   "Release file .* is expired"
+  ],
+  "keywords": [
+   "release file",
+   "404",
+   "repository",
+   "end of life"
+  ],
+  "cause": "A repository in your sources list is gone, moved, has no build for your release, or your release is end-of-life and its packages moved to the old-releases server. If it says 'not valid yet' your clock is wrong.",
+  "steps": [
+   {
+    "do": "Find the failing line in the message and see which file holds it:",
+    "cmd": "grep -r 'THE_URL' /etc/apt/sources.list /etc/apt/sources.list.d/"
+   },
+   {
+    "do": "Disable or delete that repository file if it is a third-party one:",
+    "cmd": "sudo mv /etc/apt/sources.list.d/NAME.list /root/"
+   },
+   {
+    "do": "If it says 'not valid yet' or 'expired', fix the clock:",
+    "cmd": "timedatectl; sudo timedatectl set-ntp true"
+   },
+   {
+    "do": "If your Ubuntu release is end-of-life, upgrade to a supported release (or point to old-releases.ubuntu.com).",
+    "cmd": "lsb_release -a"
+   },
+   {
+    "do": "Then:",
+    "cmd": "sudo apt update"
+   }
+  ],
+  "see": [
+   "apt",
+   "timedatectl"
+  ]
+ },
+ {
+  "id": "apt-temp-resolve",
+  "title": "Temporary failure resolving (package download)",
+  "patterns": [
+   "Temporary failure resolving '([^']+)'",
+   "Could not resolve '([^']+)'",
+   "Failed to fetch .*(?:Could not resolve|Temporary failure)"
+  ],
+  "keywords": [
+   "resolve",
+   "fetch",
+   "dns",
+   "mirror"
+  ],
+  "cause": "The machine could not turn the server name '{1}' into an address. Either there is no internet at all, or DNS (the name lookup service) is not working.",
+  "steps": [
+   {
+    "do": "Test the connection by address (no DNS needed):",
+    "cmd": "ping -c 3 1.1.1.1"
+   },
+   {
+    "do": "Test name lookup:",
+    "cmd": "getent hosts {1} || resolvectl query {1}"
+   },
+   {
+    "do": "If the address works but the name does not, it is DNS. See what DNS servers you use:",
+    "cmd": "resolvectl status | grep -i 'dns server'; cat /etc/resolv.conf"
+   },
+   {
+    "do": "Restart the resolver and the network:",
+    "cmd": "sudo systemctl restart systemd-resolved NetworkManager"
+   },
+   {
+    "do": "If you are behind a proxy, give apt the proxy in /etc/apt/apt.conf.d/95proxy:",
+    "cmd": "Acquire::http::Proxy \"http://proxy:port/\";"
+   }
+  ],
+  "see": [
+   "ping",
+   "resolvectl",
+   "nmcli"
+  ]
+ },
+ {
+  "id": "dnf-no-match",
+  "title": "No match for argument: {1}",
+  "patterns": [
+   "No match for argument:? (\\S+)",
+   "Unable to find a match:? (\\S+)",
+   "No package (\\S+) available",
+   "Error: Unable to find a match"
+  ],
+  "keywords": [
+   "dnf",
+   "yum",
+   "no match",
+   "package not found"
+  ],
+  "cause": "dnf/yum has no package called '{1}' in the repositories you have enabled. Names often differ from Debian (for example 'httpd' instead of 'apache2'), or the package is in EPEL or another repository.",
+  "steps": [
+   {
+    "do": "Search for the right name:",
+    "cmd": "dnf search {1}"
+   },
+   {
+    "do": "Find which package gives a file or command:",
+    "cmd": "dnf provides '*/{1}'"
+   },
+   {
+    "do": "On RHEL, Rocky and Alma many extra packages are in EPEL. Enable it:",
+    "cmd": "sudo dnf install epel-release   # RHEL itself: see the EPEL docs"
+   },
+   {
+    "do": "Some packages need the CRB (CodeReady Builder) repository on version 9:",
+    "cmd": "sudo dnf config-manager --set-enabled crb"
+   },
+   {
+    "do": "Then refresh and try again:",
+    "cmd": "sudo dnf makecache && sudo dnf install {1}"
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "dnf-repo-metadata",
+  "title": "Failed to download metadata for repo",
+  "patterns": [
+   "Failed to download metadata for repo '?([^':]+)",
+   "Cannot download repomd.xml",
+   "Curl error \\(\\d+\\)",
+   "Errors during downloading metadata for repository '?([^':]+)",
+   "Cannot find a valid baseurl for repo"
+  ],
+  "keywords": [
+   "metadata",
+   "repomd",
+   "repo",
+   "dnf",
+   "yum",
+   "mirrorlist"
+  ],
+  "cause": "dnf could not download the package index for repository '{1}'. Either there is no network, the repository URL is dead (common for end-of-life releases like CentOS 8), or a third-party repo is broken.",
+  "steps": [
+   {
+    "do": "Check the network first:",
+    "cmd": "ping -c 3 1.1.1.1 && getent hosts mirrors.fedoraproject.org"
+   },
+   {
+    "do": "List enabled repos to find the failing one:",
+    "cmd": "dnf repolist"
+   },
+   {
+    "do": "Skip it for now to install other things:",
+    "cmd": "sudo dnf --disablerepo='{1}' install <package>"
+   },
+   {
+    "do": "Disable it for good if you don't need it:",
+    "cmd": "sudo dnf config-manager --set-disabled {1}"
+   },
+   {
+    "do": "Clear the old cache and retry:",
+    "cmd": "sudo dnf clean all && sudo dnf makecache"
+   },
+   {
+    "do": "On RHEL itself, a 'This system is not registered' message means it needs a subscription:",
+    "cmd": "sudo subscription-manager register"
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "rpm-db-lock",
+  "title": "rpm database is locked / waiting for process",
+  "patterns": [
+   "Waiting for process with pid \\d+ to finish",
+   "rpmdb open failed",
+   "error: can't create transaction lock",
+   "Existing lock /var/run/yum.pid"
+  ],
+  "keywords": [
+   "rpm lock",
+   "yum lock",
+   "dnf lock",
+   "rpmdb"
+  ],
+  "cause": "Another dnf/yum/rpm job (often PackageKit or an automatic update) is holding the package database. If it says rpmdb open failed, the database itself may be damaged.",
+  "steps": [
+   {
+    "do": "See what is running and let it finish:",
+    "cmd": "ps aux | grep -E 'dnf|yum|rpm|packagekit' | grep -v grep"
+   },
+   {
+    "do": "If PackageKit is stuck, stop it:",
+    "cmd": "sudo systemctl stop packagekit"
+   },
+   {
+    "do": "If the rpm database is damaged, rebuild it:",
+    "cmd": "sudo rpm --rebuilddb"
+   },
+   {
+    "do": "Then retry your command."
+   }
+  ],
+  "see": [
+   "dnf",
+   "rpm"
+  ]
+ },
+ {
+  "id": "pacman-lock",
+  "title": "pacman: unable to lock database",
+  "patterns": [
+   "unable to lock database",
+   "/var/lib/pacman/db.lck"
+  ],
+  "keywords": [
+   "pacman",
+   "lock",
+   "db.lck"
+  ],
+  "cause": "pacman thinks another pacman is running. If none is running, a previous run crashed and left its lock file behind.",
+  "steps": [
+   {
+    "do": "Check that no pacman or package tool is running:",
+    "cmd": "ps aux | grep -E 'pacman|yay|paru|pamac' | grep -v grep"
+   },
+   {
+    "do": "Only if nothing is running, remove the stale lock:",
+    "cmd": "sudo rm /var/lib/pacman/db.lck"
+   },
+   {
+    "do": "Then retry:",
+    "cmd": "sudo pacman -Syu"
+   }
+  ],
+  "see": [
+   "pacman"
+  ]
+ },
+ {
+  "id": "pacman-keyring",
+  "title": "pacman: invalid or corrupted package (PGP signature)",
+  "patterns": [
+   "invalid or corrupted package \\(PGP signature\\)",
+   "signature from .* is (?:unknown trust|marginal trust|invalid)",
+   "key .* could not be looked up remotely",
+   "required key missing from keyring"
+  ],
+  "keywords": [
+   "pgp",
+   "keyring",
+   "signature",
+   "pacman"
+  ],
+  "cause": "Your keyring of trusted Arch packager keys is out of date, so new packages signed with newer keys look untrusted. This happens when a system has not been updated for a while.",
+  "steps": [
+   {
+    "do": "Update the keyring package first:",
+    "cmd": "sudo pacman -Sy archlinux-keyring"
+   },
+   {
+    "do": "Then do the full upgrade:",
+    "cmd": "sudo pacman -Su"
+   },
+   {
+    "do": "If that still fails, reset the keyring:",
+    "cmd": "sudo pacman-key --init && sudo pacman-key --populate archlinux"
+   }
+  ],
+  "see": [
+   "pacman"
+  ]
+ },
+ {
+  "id": "pacman-conflicting-files",
+  "title": "pacman: conflicting files / exists in filesystem",
+  "patterns": [
+   "exists in filesystem",
+   "conflicting files"
+  ],
+  "keywords": [
+   "conflicting files",
+   "exists in filesystem",
+   "pacman"
+  ],
+  "cause": "A file the new package wants to install is already on disk but not owned by that package, usually because something was installed by hand or with pip/npm as root.",
+  "steps": [
+   {
+    "do": "See which package (if any) owns the file:",
+    "cmd": "pacman -Qo /path/to/file"
+   },
+   {
+    "do": "If no package owns it and you know it is leftover, move it away and retry:",
+    "cmd": "sudo mv /path/to/file /path/to/file.bak && sudo pacman -Syu"
+   },
+   {
+    "do": "Avoid --overwrite '*' unless you are sure; it can hide real problems."
+   }
+  ],
+  "see": [
+   "pacman"
+  ]
+ },
+ {
+  "id": "disk-full",
+  "title": "No space left on device",
+  "patterns": [
+   "No space left on device",
+   "Disk quota exceeded",
+   "not enough free space",
+   "You don't have enough free space in",
+   "ENOSPC"
+  ],
+  "keywords": [
+   "disk full",
+   "no space",
+   "storage full"
+  ],
+  "cause": "The filesystem you are writing to is full, or you hit your quota. Note: it can also mean all inodes (file slots) are used even if 'df -h' shows free space.",
+  "steps": [
+   {
+    "do": "See which filesystem is full:",
+    "cmd": "df -h"
+   },
+   {
+    "do": "If df shows free space, check inodes (too many small files):",
+    "cmd": "df -i"
+   },
+   {
+    "do": "Find the biggest folders, staying on this filesystem:",
+    "cmd": "sudo du -xh / --max-depth=2 2>/dev/null | sort -h | tail -20"
+   },
+   {
+    "do": "Clean package caches:",
+    "cmd": {
+     "debian": "sudo apt clean && sudo apt autoremove",
+     "rhel": "sudo dnf clean all && sudo dnf autoremove",
+     "arch": "sudo pacman -Sc",
+     "suse": "sudo zypper clean -a"
+    }
+   },
+   {
+    "do": "Shrink the system journal (logs) to 200 MB:",
+    "cmd": "sudo journalctl --vacuum-size=200M"
+   },
+   {
+    "do": "Space still used by a deleted file that a program keeps open? Find it and restart that program:",
+    "cmd": "sudo lsof +L1 2>/dev/null | head"
+   }
+  ],
+  "see": [
+   "df",
+   "du",
+   "ncdu",
+   "journalctl"
+  ]
+ },
+ {
+  "id": "read-only-fs",
+  "title": "Read-only file system",
+  "patterns": [
+   "Read-only file system",
+   "EROFS"
+  ],
+  "keywords": [
+   "read-only",
+   "readonly",
+   "cannot write"
+  ],
+  "cause": "The filesystem is mounted read-only. Either it was mounted that way on purpose (a CD, a snap, a live USB), or the kernel switched it to read-only after finding disk errors to protect your data.",
+  "steps": [
+   {
+    "do": "See how it is mounted (look for 'ro'):",
+    "cmd": "findmnt -T /the/path"
+   },
+   {
+    "do": "Look for disk errors in the kernel log:",
+    "cmd": "sudo dmesg | grep -iE 'error|ext4|xfs|btrfs|i/o' | tail -20"
+   },
+   {
+    "do": "If it is a Windows (NTFS) drive, Windows 'fast startup' or hibernation leaves it locked. Shut Windows down fully, or turn off Fast Startup in Windows."
+   },
+   {
+    "do": "If there are disk errors, back up what you can, then check the disk from a live USB (unmounted):",
+    "cmd": "sudo fsck -f /dev/sdXN"
+   },
+   {
+    "do": "If you only need it writable again and there are no errors:",
+    "cmd": "sudo mount -o remount,rw /the/mountpoint"
+   }
+  ],
+  "note": "Never run fsck on a mounted filesystem.",
+  "see": [
+   "mount",
+   "findmnt",
+   "fsck",
+   "dmesg"
+  ]
+ },
+ {
+  "id": "device-busy",
+  "title": "Target is busy / device or resource busy",
+  "patterns": [
+   "target is busy",
+   "[Dd]evice or resource busy",
+   "umount: .*: busy"
+  ],
+  "keywords": [
+   "busy",
+   "umount",
+   "eject"
+  ],
+  "cause": "Some program still has a file open on that drive, or a terminal is sitting inside one of its folders, so it cannot be unmounted or changed.",
+  "steps": [
+   {
+    "do": "Leave the folder in every terminal:",
+    "cmd": "cd ~"
+   },
+   {
+    "do": "See which programs use the mount:",
+    "cmd": "sudo lsof +f -- /mount/point 2>/dev/null; sudo fuser -vm /mount/point"
+   },
+   {
+    "do": "Close those programs, then unmount:",
+    "cmd": "sudo umount /mount/point"
+   },
+   {
+    "do": "As a last resort, a lazy unmount detaches it as soon as it is free:",
+    "cmd": "sudo umount -l /mount/point"
+   }
+  ],
+  "see": [
+   "umount",
+   "lsof",
+   "fuser"
+  ]
+ },
+ {
+  "id": "wrong-fs-type",
+  "title": "mount: wrong fs type, bad option, bad superblock",
+  "patterns": [
+   "wrong fs type, bad option, bad superblock",
+   "unknown filesystem type '([^']+)'",
+   "mount: .* can't read superblock"
+  ],
+  "keywords": [
+   "mount",
+   "superblock",
+   "fs type",
+   "filesystem type"
+  ],
+  "cause": "mount could not understand the partition. It may be the wrong device (a whole disk instead of a partition), a filesystem your system lacks tools for (like exfat or ntfs), or a damaged filesystem.",
+  "steps": [
+   {
+    "do": "List the disks and partitions with their filesystem types:",
+    "cmd": "lsblk -f"
+   },
+   {
+    "do": "Mount the partition (sdb1), not the whole disk (sdb):",
+    "cmd": "sudo mount /dev/sdb1 /mnt"
+   },
+   {
+    "do": "Install the tools for exFAT or NTFS if needed:",
+    "cmd": {
+     "debian": "sudo apt install exfatprogs ntfs-3g",
+     "rhel": "sudo dnf install exfatprogs ntfs-3g   # ntfs-3g is in EPEL",
+     "arch": "sudo pacman -S exfatprogs ntfs-3g",
+     "suse": "sudo zypper install exfatprogs ntfs-3g"
+    }
+   },
+   {
+    "do": "Read the exact reason from the kernel:",
+    "cmd": "sudo dmesg | tail -20"
+   },
+   {
+    "do": "If the filesystem is damaged (and unmounted), repair it:",
+    "cmd": "sudo fsck /dev/sdb1"
+   }
+  ],
+  "see": [
+   "mount",
+   "lsblk",
+   "fsck"
+  ]
+ },
+ {
+  "id": "too-many-open-files",
+  "title": "Too many open files",
+  "patterns": [
+   "Too many open files",
+   "EMFILE",
+   "ulimit .* open files"
+  ],
+  "keywords": [
+   "open files",
+   "ulimit",
+   "file descriptors",
+   "nofile"
+  ],
+  "cause": "The program hit its limit of open files (file descriptors). Servers, databases and file watchers open many files; the default limit (often 1024) can be too low, or the program leaks files.",
+  "steps": [
+   {
+    "do": "See the current limit in this shell:",
+    "cmd": "ulimit -n"
+   },
+   {
+    "do": "Raise it for this shell only:",
+    "cmd": "ulimit -n 65535"
+   },
+   {
+    "do": "For a systemd service, add a limit to its unit (sudo systemctl edit NAME):",
+    "cmd": "[Service]\nLimitNOFILE=65535"
+   },
+   {
+    "do": "For users, add lines to /etc/security/limits.conf:",
+    "cmd": "*  soft  nofile  65535\n*  hard  nofile  65535"
+   },
+   {
+    "do": "If it is a file watcher (VS Code, webpack) raise inotify instead:",
+    "cmd": "echo fs.inotify.max_user_watches=524288 | sudo tee /etc/sysctl.d/90-inotify.conf && sudo sysctl --system"
+   }
+  ],
+  "see": [
+   "ulimit",
+   "lsof",
+   "sysctl"
+  ]
+ },
+ {
+  "id": "inotify-watches",
+  "title": "System limit for number of file watchers reached",
+  "patterns": [
+   "System limit for number of file watchers reached",
+   "ENOSPC: System limit for number of file watchers",
+   "inotify watch limit reached",
+   "Unable to watch for file changes"
+  ],
+  "keywords": [
+   "inotify",
+   "file watchers",
+   "watch limit"
+  ],
+  "cause": "Tools like VS Code, webpack or jest watch every file in a project for changes. Each watch uses an inotify slot, and the default limit is small.",
+  "steps": [
+   {
+    "do": "See the current limit:",
+    "cmd": "cat /proc/sys/fs/inotify/max_user_watches"
+   },
+   {
+    "do": "Raise it permanently:",
+    "cmd": "echo fs.inotify.max_user_watches=524288 | sudo tee /etc/sysctl.d/90-inotify.conf"
+   },
+   {
+    "do": "Apply it now:",
+    "cmd": "sudo sysctl --system"
+   }
+  ],
+  "see": [
+   "sysctl"
+  ]
+ },
+ {
+  "id": "argument-list-too-long",
+  "title": "Argument list too long",
+  "patterns": [
+   "Argument list too long",
+   "E2BIG"
+  ],
+  "keywords": [
+   "argument list too long",
+   "too many files"
+  ],
+  "cause": "A * pattern matched so many files that the command line became bigger than the kernel allows.",
+  "steps": [
+   {
+    "do": "Let find do the work on each file instead of the shell:",
+    "cmd": "find . -maxdepth 1 -name '*.log' -delete"
+   },
+   {
+    "do": "Or pass the names in batches with xargs:",
+    "cmd": "find . -maxdepth 1 -name '*.jpg' -print0 | xargs -0 mv -t /target/folder"
+   }
+  ],
+  "see": [
+   "find",
+   "xargs"
+  ]
+ },
+ {
+  "id": "segfault",
+  "title": "Segmentation fault (core dumped)",
+  "patterns": [
+   "Segmentation fault",
+   "segfault at",
+   "SIGSEGV",
+   "core dumped"
+  ],
+  "keywords": [
+   "segmentation fault",
+   "crash",
+   "core dump"
+  ],
+  "cause": "The program tried to use memory it does not own and the kernel stopped it. This is a bug in the program or one of its libraries, or a mismatch between the program and installed library versions. Rarely, faulty RAM.",
+  "steps": [
+   {
+    "do": "Update the system, a fixed version may exist:",
+    "cmd": {
+     "debian": "sudo apt update && sudo apt upgrade",
+     "rhel": "sudo dnf upgrade",
+     "arch": "sudo pacman -Syu",
+     "suse": "sudo zypper update"
+    }
+   },
+   {
+    "do": "See the crash record the kernel kept:",
+    "cmd": "sudo dmesg | grep -i segfault | tail"
+   },
+   {
+    "do": "If systemd keeps core dumps, list them and see where it crashed:",
+    "cmd": "coredumpctl list; coredumpctl info"
+   },
+   {
+    "do": "If you built it yourself, rebuild it against the current libraries. If many different programs crash, test your RAM (memtest86+ from the boot menu)."
+   }
+  ],
+  "see": [
+   "dmesg",
+   "coredumpctl"
+  ]
+ },
+ {
+  "id": "oom-killed",
+  "title": "Killed (out of memory)",
+  "patterns": [
+   "Out of memory: Killed process",
+   "oom-kill",
+   "invoked oom-killer",
+   "^Killed$",
+   "Cannot allocate memory",
+   "MemoryError",
+   "memory exhausted"
+  ],
+  "keywords": [
+   "out of memory",
+   "oom",
+   "killed",
+   "memory full",
+   "ram"
+  ],
+  "cause": "The system ran out of RAM (and swap), so the kernel's OOM killer stopped the biggest process to save the machine. A plain 'Killed' with no other message usually means this.",
+  "steps": [
+   {
+    "do": "Confirm it was the OOM killer:",
+    "cmd": "sudo dmesg -T | grep -iE 'out of memory|oom' | tail"
+   },
+   {
+    "do": "See what is using memory now:",
+    "cmd": "free -h; ps aux --sort=-%mem | head -10"
+   },
+   {
+    "do": "Add a swap file (4 GB) as a safety net:",
+    "cmd": "sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
+   },
+   {
+    "do": "Keep the swap after reboot:",
+    "cmd": "echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab"
+   },
+   {
+    "do": "If one program keeps growing, give it a memory limit or fewer workers (e.g. make -j2 instead of -j16)."
+   }
+  ],
+  "note": "On btrfs, a swap file needs extra steps (chattr +C); use 'btrfs filesystem mkswapfile' on newer versions.",
+  "see": [
+   "free",
+   "ps",
+   "top",
+   "swapon"
+  ]
+ },
+ {
+  "id": "bad-interpreter",
+  "title": "bad interpreter: No such file or directory",
+  "patterns": [
+   "bad interpreter: (\\S+?):? No such file",
+   "/bin/bash\\^M",
+   "\\$'\\\\r': command not found",
+   "\\r': command not found",
+   "syntax error near unexpected token `\\$'\\\\r''"
+  ],
+  "keywords": [
+   "bad interpreter",
+   "shebang",
+   "crlf",
+   "windows line endings"
+  ],
+  "cause": "The first line of the script (the #! shebang) points to a program that does not exist, or the file was saved on Windows and every line ends with an invisible \\r character.",
+  "steps": [
+   {
+    "do": "Look at the first line and check for \\r (shown as ^M):",
+    "cmd": "head -1 script.sh | cat -A"
+   },
+   {
+    "do": "Remove Windows line endings:",
+    "cmd": "sed -i 's/\\r$//' script.sh"
+   },
+   {
+    "do": "If the interpreter is missing, install it or use env so it is found in PATH, e.g. first line:",
+    "cmd": "#!/usr/bin/env bash"
+   }
+  ],
+  "see": [
+   "sed",
+   "dos2unix",
+   "head"
+  ]
+ },
+ {
+  "id": "exec-format-error",
+  "title": "Exec format error / cannot execute binary file",
+  "patterns": [
+   "Exec format error",
+   "cannot execute binary file",
+   "wrong ELF class",
+   "ELF.*cannot execute"
+  ],
+  "keywords": [
+   "exec format",
+   "binary",
+   "architecture",
+   "arm",
+   "x86"
+  ],
+  "cause": "The program was built for a different kind of CPU (for example ARM for a Raspberry Pi versus x86_64 for a PC), or it is not a Linux program at all (a Windows .exe).",
+  "steps": [
+   {
+    "do": "See what the file is built for:",
+    "cmd": "file ./program"
+   },
+   {
+    "do": "See what your machine is:",
+    "cmd": "uname -m"
+   },
+   {
+    "do": "Download the build that matches (x86_64/amd64 for most PCs, aarch64/arm64 for Pi and ARM servers)."
+   },
+   {
+    "do": "Windows .exe files need Wine:",
+    "cmd": "wine program.exe"
+   }
+  ],
+  "see": [
+   "file",
+   "uname"
+  ]
+ },
+ {
+  "id": "shared-library-missing",
+  "title": "error while loading shared libraries: {1}",
+  "patterns": [
+   "error while loading shared libraries: (\\S+?):",
+   "cannot open shared object file",
+   "version `([^']+)' not found",
+   "symbol lookup error"
+  ],
+  "keywords": [
+   "shared library",
+   ".so",
+   "glibc",
+   "libc",
+   "library not found"
+  ],
+  "cause": "The program needs the library '{1}' and the system cannot find it, or the version installed is older than the one the program was built for (common with GLIBC_x.y not found).",
+  "steps": [
+   {
+    "do": "See every library the program needs and which ones are missing:",
+    "cmd": "ldd ./program | grep 'not found'"
+   },
+   {
+    "do": "Find the package that provides the library:",
+    "cmd": {
+     "debian": "apt-file search {1}",
+     "rhel": "dnf provides '*/{1}'",
+     "arch": "pacman -F {1}",
+     "suse": "zypper search --provides {1}"
+    }
+   },
+   {
+    "do": "If the library is installed in an unusual folder, tell the loader about it:",
+    "cmd": "echo /opt/app/lib | sudo tee /etc/ld.so.conf.d/app.conf && sudo ldconfig"
+   },
+   {
+    "do": "If it says GLIBC_x.y not found, the program needs a newer system. Get a build made for your distro version, use a container, or upgrade the OS. Do not try to replace glibc by hand."
+   }
+  ],
+  "see": [
+   "ldd",
+   "ldconfig"
+  ]
+ },
+ {
+  "id": "text-file-busy",
+  "title": "Text file busy",
+  "patterns": [
+   "Text file busy",
+   "ETXTBSY"
+  ],
+  "keywords": [
+   "text file busy"
+  ],
+  "cause": "You tried to overwrite a program file while it is running.",
+  "steps": [
+   {
+    "do": "Find who runs it:",
+    "cmd": "sudo lsof /path/to/program; pgrep -a program"
+   },
+   {
+    "do": "Stop it, then replace the file. Or write the new file under another name and move it over the old one (mv replaces safely)."
+   }
+  ],
+  "see": [
+   "lsof",
+   "pgrep",
+   "kill"
+  ]
+ },
+ {
+  "id": "operation-not-permitted",
+  "title": "Operation not permitted",
+  "patterns": [
+   "Operation not permitted",
+   "EPERM"
+  ],
+  "keywords": [
+   "operation not permitted",
+   "immutable"
+  ],
+  "cause": "Even with the right permissions, something blocks the action: the file may be marked immutable, you may need root, or a security layer (SELinux, AppArmor, a container) refuses it.",
+  "steps": [
+   {
+    "do": "Try as root if you are not:",
+    "cmd": "sudo <your command>"
+   },
+   {
+    "do": "Check for the immutable flag (an 'i' in the list):",
+    "cmd": "lsattr /path/to/file"
+   },
+   {
+    "do": "Remove the flag if you set it on purpose earlier:",
+    "cmd": "sudo chattr -i /path/to/file"
+   },
+   {
+    "do": "Look for SELinux or AppArmor denials:",
+    "cmd": "sudo ausearch -m avc -ts recent 2>/dev/null | tail; sudo dmesg | grep -i apparmor | tail"
+   }
+  ],
+  "see": [
+   "lsattr",
+   "chattr",
+   "sudo"
+  ],
+  "generic": true
+ },
+ {
+  "id": "selinux-denied",
+  "title": "SELinux is blocking access (avc: denied)",
+  "patterns": [
+   "avc:\\s+denied",
+   "SELinux is preventing",
+   "type=AVC"
+  ],
+  "keywords": [
+   "selinux",
+   "avc",
+   "context",
+   "label"
+  ],
+  "cause": "SELinux on Red Hat, Fedora, Rocky and Alma lets each service touch only files with the right label. Files copied or created in unusual places (like a website in /home) often have the wrong label.",
+  "steps": [
+   {
+    "do": "See recent denials in plain words:",
+    "cmd": "sudo ausearch -m avc -ts recent | audit2why"
+   },
+   {
+    "do": "Look at the labels of the files:",
+    "cmd": "ls -Z /path"
+   },
+   {
+    "do": "Reset labels to the system default for that path:",
+    "cmd": "sudo restorecon -Rv /path"
+   },
+   {
+    "do": "For a custom folder (web content example), give it the right label for good:",
+    "cmd": "sudo semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?' && sudo restorecon -Rv /srv/site"
+   },
+   {
+    "do": "Some features are simple on/off switches (booleans), e.g. letting the web server connect out:",
+    "cmd": "getsebool -a | grep httpd; sudo setsebool -P httpd_can_network_connect on"
+   }
+  ],
+  "note": "Avoid 'setenforce 0' or disabling SELinux. To test if SELinux is the cause, use it only for a moment and turn it back on with 'setenforce 1'.",
+  "see": [
+   "restorecon",
+   "semanage",
+   "getenforce"
+  ]
+ },
+ {
+  "id": "service-failed",
+  "title": "A systemd service failed to start",
+  "patterns": [
+   "Job for (\\S+?)\\.service failed",
+   "Failed to start (.+?)\\.?$",
+   "(\\S+)\\.service: Main process exited, code=exited",
+   "(\\S+)\\.service: Failed with result",
+   "start request repeated too quickly"
+  ],
+  "keywords": [
+   "systemctl",
+   "service failed",
+   "failed to start",
+   "unit"
+  ],
+  "cause": "The service started but its program exited with an error, or systemd could not run it. The real reason is almost always in the service's log, not in this message.",
+  "steps": [
+   {
+    "do": "Read the status and the last log lines:",
+    "cmd": "systemctl status {1} --no-pager -l"
+   },
+   {
+    "do": "Read more of its log, newest at the bottom:",
+    "cmd": "journalctl -u {1} -b --no-pager | tail -50"
+   },
+   {
+    "do": "Many services can test their config file before starting, for example:",
+    "cmd": "sudo nginx -t; sudo apachectl configtest; sudo sshd -t"
+   },
+   {
+    "do": "After fixing the cause, clear the failure counter and start again:",
+    "cmd": "sudo systemctl reset-failed {1} && sudo systemctl start {1}"
+   },
+   {
+    "do": "If the service file itself was edited, reload systemd first:",
+    "cmd": "sudo systemctl daemon-reload"
+   }
+  ],
+  "see": [
+   "systemctl",
+   "journalctl"
+  ],
+  "generic": true
+ },
+ {
+  "id": "unit-not-found",
+  "title": "Unit {1} not found",
+  "patterns": [
+   "Unit (\\S+?) not found",
+   "Unit (\\S+?) could not be found",
+   "Failed to (?:start|enable|restart) (\\S+?): Unit \\S+ (?:not found|does not exist)"
+  ],
+  "keywords": [
+   "unit not found",
+   "service not found",
+   "systemctl"
+  ],
+  "cause": "systemd has no service called '{1}'. The software is not installed, or the service has a different name on your distro (for example ssh vs sshd, apache2 vs httpd).",
+  "steps": [
+   {
+    "do": "Search the services systemd knows:",
+    "cmd": "systemctl list-unit-files | grep -i <part-of-name>"
+   },
+   {
+    "do": "Common name differences: ssh (Debian) / sshd (Red Hat); apache2 / httpd; mysql / mariadb / mysqld; cron / crond."
+   },
+   {
+    "do": "If you just installed it or edited a unit file, reload systemd:",
+    "cmd": "sudo systemctl daemon-reload"
+   }
+  ],
+  "see": [
+   "systemctl"
+  ]
+ },
+ {
+  "id": "systemd-not-running",
+  "title": "System has not been booted with systemd",
+  "patterns": [
+   "System has not been booted with systemd",
+   "Failed to connect to bus: Host is down",
+   "Failed to connect to bus",
+   "PID 1 is not systemd"
+  ],
+  "keywords": [
+   "systemd",
+   "wsl",
+   "docker",
+   "container",
+   "bus"
+  ],
+  "cause": "systemctl only works when systemd is the first process. Inside Docker containers, old WSL setups and some minimal systems it is not.",
+  "steps": [
+   {
+    "do": "Check what PID 1 is:",
+    "cmd": "ps -p 1 -o comm="
+   },
+   {
+    "do": "In WSL, turn systemd on in /etc/wsl.conf, then run 'wsl --shutdown' in Windows:",
+    "cmd": "[boot]\nsystemd=true"
+   },
+   {
+    "do": "In a container, start the program directly instead of with systemctl (or use 'service NAME start' if the image has init scripts)."
+   }
+  ],
+  "see": [
+   "systemctl",
+   "service"
+  ]
+ },
+ {
+  "id": "address-in-use",
+  "title": "Address already in use (port is taken)",
+  "patterns": [
+   "Address already in use",
+   "EADDRINUSE",
+   "bind\\(\\) to .*:(\\d+) failed",
+   "port (\\d+) is already in use",
+   "address already in use.*:(\\d+)",
+   "Only one usage of each socket address"
+  ],
+  "keywords": [
+   "port in use",
+   "address already in use",
+   "bind failed"
+  ],
+  "cause": "Another program is already listening on that network port, so this one cannot. Often it is an old copy of the same program that is still running.",
+  "steps": [
+   {
+    "do": "Find which program holds the port (replace 8080 with yours):",
+    "cmd": "sudo ss -ltnp | grep ':{1} '"
+   },
+   {
+    "do": "Or with lsof:",
+    "cmd": "sudo lsof -i :{1}"
+   },
+   {
+    "do": "Stop that program gently, or its service:",
+    "cmd": "kill <PID>   # or: sudo systemctl stop <service>"
+   },
+   {
+    "do": "Or start your program on a different port."
+   }
+  ],
+  "see": [
+   "ss",
+   "lsof",
+   "kill"
+  ],
+  "generic": true
+ },
+ {
+  "id": "connection-refused",
+  "title": "Connection refused",
+  "patterns": [
+   "Connection refused",
+   "ECONNREFUSED",
+   "connect to host (\\S+) port \\d+: Connection refused",
+   "Failed to connect to .* Connection refused"
+  ],
+  "keywords": [
+   "connection refused",
+   "cannot connect",
+   "port closed"
+  ],
+  "cause": "The other machine answered, but nothing is listening on that port, or a firewall actively rejected the connection. The service may be stopped, listening only on 127.0.0.1, or on another port.",
+  "steps": [
+   {
+    "do": "On the server, check the service is running:",
+    "cmd": "systemctl status <service>"
+   },
+   {
+    "do": "Check it is listening and on which address (0.0.0.0 = all, 127.0.0.1 = this machine only):",
+    "cmd": "sudo ss -ltnp"
+   },
+   {
+    "do": "Check the firewall:",
+    "cmd": {
+     "debian": "sudo ufw status",
+     "rhel": "sudo firewall-cmd --list-all",
+     "arch": "sudo nft list ruleset | head -40",
+     "suse": "sudo firewall-cmd --list-all"
+    }
+   },
+   {
+    "do": "Open the port if needed (example 8080):",
+    "cmd": {
+     "debian": "sudo ufw allow 8080/tcp",
+     "rhel": "sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload",
+     "suse": "sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload",
+     "arch": "# depends on your firewall; see 'ldoc cmd nft'"
+    }
+   },
+   {
+    "do": "Test from the client:",
+    "cmd": "nc -zv SERVER 8080"
+   }
+  ],
+  "see": [
+   "ss",
+   "systemctl",
+   "ufw",
+   "firewall-cmd",
+   "nc"
+  ],
+  "generic": true
+ },
+ {
+  "id": "connection-timed-out",
+  "title": "Connection timed out",
+  "patterns": [
+   "Connection timed out",
+   "ETIMEDOUT",
+   "Operation timed out",
+   "connect to host .* port \\d+: (?:Connection|Operation) timed out"
+  ],
+  "keywords": [
+   "timed out",
+   "timeout",
+   "no response"
+  ],
+  "cause": "Nothing answered at all. The machine may be off, the address wrong, a firewall silently dropping packets, or there is no route to it.",
+  "steps": [
+   {
+    "do": "Check you have internet and the address is right:",
+    "cmd": "ping -c 3 SERVER"
+   },
+   {
+    "do": "See where the path stops:",
+    "cmd": "tracepath SERVER   # or: traceroute SERVER"
+   },
+   {
+    "do": "Test just the port:",
+    "cmd": "nc -zv -w 5 SERVER PORT"
+   },
+   {
+    "do": "On cloud servers (AWS, Azure, GCP, Hetzner...), open the port in the provider's firewall / security group as well as on the machine."
+   }
+  ],
+  "see": [
+   "ping",
+   "tracepath",
+   "nc"
+  ]
+ },
+ {
+  "id": "no-route",
+  "title": "No route to host / Network is unreachable",
+  "patterns": [
+   "No route to host",
+   "Network is unreachable",
+   "EHOSTUNREACH",
+   "ENETUNREACH"
+  ],
+  "keywords": [
+   "no route",
+   "unreachable",
+   "network down"
+  ],
+  "cause": "Your machine does not know how to reach that network: no default gateway, the network cable/Wi-Fi is down, or (for 'No route to host' on a LAN) a firewall on the target rejects you.",
+  "steps": [
+   {
+    "do": "Check your interfaces have an address:",
+    "cmd": "ip -br addr"
+   },
+   {
+    "do": "Check there is a default route (gateway):",
+    "cmd": "ip route"
+   },
+   {
+    "do": "Restart networking:",
+    "cmd": "sudo systemctl restart NetworkManager   # or: sudo nmcli networking off && sudo nmcli networking on"
+   },
+   {
+    "do": "If it is IPv6 only ('Network is unreachable' for an IPv6 address), try forcing IPv4:",
+    "cmd": "curl -4 https://example.com"
+   }
+  ],
+  "see": [
+   "ip",
+   "nmcli",
+   "ping"
+  ]
+ },
+ {
+  "id": "dns-resolve",
+  "title": "Could not resolve host / Name or service not known",
+  "patterns": [
+   "Could not resolve host:? (\\S+)",
+   "Name or service not known",
+   "Temporary failure in name resolution",
+   "getaddrinfo .*(?:ENOTFOUND|EAI_AGAIN)",
+   "Unknown host",
+   "nodename nor servname provided"
+  ],
+  "keywords": [
+   "dns",
+   "resolve",
+   "hostname",
+   "name resolution"
+  ],
+  "cause": "The name could not be turned into an IP address. Either the name is misspelled, there is no network, or DNS is broken.",
+  "steps": [
+   {
+    "do": "Check the spelling, then check raw connectivity:",
+    "cmd": "ping -c 2 1.1.1.1"
+   },
+   {
+    "do": "Ask DNS directly:",
+    "cmd": "getent hosts {1}; resolvectl query {1}"
+   },
+   {
+    "do": "See which DNS servers you use:",
+    "cmd": "resolvectl status | grep -i 'dns servers'; cat /etc/resolv.conf"
+   },
+   {
+    "do": "Set a public DNS server for a connection with NetworkManager:",
+    "cmd": "nmcli con mod \"CONNECTION\" ipv4.dns \"1.1.1.1 8.8.8.8\" && nmcli con up \"CONNECTION\""
+   },
+   {
+    "do": "Restart the resolver:",
+    "cmd": "sudo systemctl restart systemd-resolved"
+   }
+  ],
+  "see": [
+   "resolvectl",
+   "nmcli",
+   "dig",
+   "ping"
+  ]
+ },
+ {
+  "id": "ssl-cert",
+  "title": "SSL certificate problem",
+  "patterns": [
+   "SSL certificate problem",
+   "certificate verify failed",
+   "unable to get local issuer certificate",
+   "self[- ]signed certificate",
+   "CERTIFICATE_VERIFY_FAILED",
+   "server certificate verification failed",
+   "certificate has expired"
+  ],
+  "keywords": [
+   "ssl",
+   "tls",
+   "certificate",
+   "https"
+  ],
+  "cause": "The secure connection could not be trusted: the server's certificate is expired, self-signed, for another name, or your system's list of trusted authorities (CA bundle) is old or your clock is wrong.",
+  "steps": [
+   {
+    "do": "Check the date and time first; a wrong clock breaks every certificate:",
+    "cmd": "date; timedatectl"
+   },
+   {
+    "do": "Update the trusted certificate list:",
+    "cmd": {
+     "debian": "sudo apt install --reinstall ca-certificates && sudo update-ca-certificates",
+     "rhel": "sudo dnf reinstall ca-certificates && sudo update-ca-trust",
+     "arch": "sudo pacman -S ca-certificates && sudo trust extract-compat",
+     "suse": "sudo zypper install -f ca-certificates && sudo update-ca-certificates"
+    }
+   },
+   {
+    "do": "Look at the certificate the server sends:",
+    "cmd": "openssl s_client -connect HOST:443 -servername HOST </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates"
+   },
+   {
+    "do": "If your company uses its own CA, add its certificate:",
+    "cmd": {
+     "debian": "sudo cp company-ca.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates",
+     "rhel": "sudo cp company-ca.crt /etc/pki/ca-trust/source/anchors/ && sudo update-ca-trust",
+     "arch": "sudo trust anchor company-ca.crt",
+     "suse": "sudo cp company-ca.crt /etc/pki/trust/anchors/ && sudo update-ca-certificates"
+    }
+   }
+  ],
+  "note": "Turning verification off (curl -k, git sslVerify=false) hides the problem and lets anyone in the middle read your traffic. Use it only to test.",
+  "see": [
+   "openssl",
+   "curl",
+   "timedatectl"
+  ]
+ },
+ {
+  "id": "ssh-permission-denied",
+  "title": "ssh: Permission denied (publickey)",
+  "patterns": [
+   "Permission denied \\(publickey",
+   "Permission denied, please try again",
+   "Too many authentication failures",
+   "no matching host key type found",
+   "Authentication failed"
+  ],
+  "keywords": [
+   "ssh",
+   "publickey",
+   "authentication",
+   "login failed"
+  ],
+  "cause": "The server did not accept any of your keys or your password. Common reasons: wrong user name, the server has no copy of your public key, wrong file permissions on ~/.ssh, or password login is turned off.",
+  "steps": [
+   {
+    "do": "See exactly what is tried and refused:",
+    "cmd": "ssh -v user@server"
+   },
+   {
+    "do": "Make sure you use the right user (e.g. ubuntu, ec2-user, root) and key:",
+    "cmd": "ssh -i ~/.ssh/id_ed25519 user@server"
+   },
+   {
+    "do": "Copy your public key to the server (needs password login once):",
+    "cmd": "ssh-copy-id user@server"
+   },
+   {
+    "do": "On the server, fix permissions (ssh ignores keys if these are too open):",
+    "cmd": "chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys && chmod go-w ~"
+   },
+   {
+    "do": "On the server, read why it refused:",
+    "cmd": "sudo journalctl -u ssh -u sshd -n 30 --no-pager"
+   },
+   {
+    "do": "'Too many authentication failures' means your agent offered too many keys. Pick one:",
+    "cmd": "ssh -o IdentitiesOnly=yes -i ~/.ssh/KEY user@server"
+   }
+  ],
+  "see": [
+   "ssh",
+   "ssh-keygen",
+   "ssh-copy-id"
+  ]
+ },
+ {
+  "id": "ssh-host-key-changed",
+  "title": "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED",
+  "patterns": [
+   "REMOTE HOST IDENTIFICATION HAS CHANGED",
+   "Host key verification failed",
+   "Offending (?:ECDSA|RSA|ED25519) key in (\\S+)"
+  ],
+  "keywords": [
+   "host key",
+   "known_hosts",
+   "identification changed"
+  ],
+  "cause": "The server's identity key is different from the one you saw before. This is normal after a server is reinstalled or its IP is reused, but it can also mean someone is intercepting the connection.",
+  "steps": [
+   {
+    "do": "First make sure the change is expected (server rebuilt, new VM). If you are not sure, ask the server's admin and stop."
+   },
+   {
+    "do": "Remove the old key for that host:",
+    "cmd": "ssh-keygen -R SERVER"
+   },
+   {
+    "do": "Connect again and accept the new key after checking its fingerprint:",
+    "cmd": "ssh user@SERVER"
+   }
+  ],
+  "see": [
+   "ssh",
+   "ssh-keygen"
+  ]
+ },
+ {
+  "id": "ssh-key-permissions",
+  "title": "UNPROTECTED PRIVATE KEY FILE",
+  "patterns": [
+   "UNPROTECTED PRIVATE KEY FILE",
+   "Permissions 0\\d+ for '([^']+)' are too open",
+   "bad permissions"
+  ],
+  "keywords": [
+   "private key",
+   "permissions too open",
+   "pem"
+  ],
+  "cause": "ssh refuses to use a private key that other users could read.",
+  "steps": [
+   {
+    "do": "Make the key readable only by you:",
+    "cmd": "chmod 600 {1}"
+   },
+   {
+    "do": "And the folder:",
+    "cmd": "chmod 700 ~/.ssh"
+   }
+  ],
+  "see": [
+   "chmod",
+   "ssh"
+  ]
+ },
+ {
+  "id": "git-not-repo",
+  "title": "fatal: not a git repository",
+  "patterns": [
+   "not a git repository",
+   "fatal: not a git repository"
+  ],
+  "keywords": [
+   "git",
+   "not a git repository"
+  ],
+  "cause": "You ran a git command outside a git project folder (no .git folder here or above).",
+  "steps": [
+   {
+    "do": "Move into the project folder:",
+    "cmd": "cd /path/to/project && git status"
+   },
+   {
+    "do": "Or start a new repository here:",
+    "cmd": "git init"
+   }
+  ],
+  "see": [
+   "git"
+  ]
+ },
+ {
+  "id": "git-dubious-ownership",
+  "title": "git: detected dubious ownership in repository",
+  "patterns": [
+   "detected dubious ownership in repository at '([^']+)'",
+   "unsafe repository"
+  ],
+  "keywords": [
+   "git",
+   "dubious ownership",
+   "safe.directory"
+  ],
+  "cause": "The repository folder belongs to a different user than the one running git (common after using sudo, or on shared/mounted drives). Git refuses for safety.",
+  "steps": [
+   {
+    "do": "If the folder should be yours, take ownership:",
+    "cmd": "sudo chown -R $USER:$USER '{1}'"
+   },
+   {
+    "do": "Or tell git you trust that folder:",
+    "cmd": "git config --global --add safe.directory '{1}'"
+   }
+  ],
+  "see": [
+   "git",
+   "chown"
+  ]
+ },
+ {
+  "id": "git-push-rejected",
+  "title": "git push rejected (non-fast-forward)",
+  "patterns": [
+   "\\[rejected\\].*\\(non-fast-forward\\)",
+   "\\[rejected\\].*\\(fetch first\\)",
+   "Updates were rejected because the (?:tip|remote)",
+   "failed to push some refs"
+  ],
+  "keywords": [
+   "git push",
+   "rejected",
+   "non-fast-forward"
+  ],
+  "cause": "The remote branch has commits that you don't have locally. Git will not overwrite them.",
+  "steps": [
+   {
+    "do": "Get the remote changes and put yours on top:",
+    "cmd": "git pull --rebase"
+   },
+   {
+    "do": "Fix any conflicts git reports, then:",
+    "cmd": "git add <files> && git rebase --continue"
+   },
+   {
+    "do": "Push again:",
+    "cmd": "git push"
+   }
+  ],
+  "note": "Avoid 'git push --force' on shared branches; it deletes other people's commits.",
+  "see": [
+   "git"
+  ]
+ },
+ {
+  "id": "git-auth",
+  "title": "git: Authentication failed / password authentication removed",
+  "patterns": [
+   "Support for password authentication was removed",
+   "Authentication failed for '([^']+)'",
+   "could not read Username for",
+   "Repository not found",
+   "fatal: Could not read from remote repository"
+  ],
+  "keywords": [
+   "git",
+   "github",
+   "token",
+   "authentication"
+  ],
+  "cause": "GitHub and most hosts no longer accept account passwords for git over HTTPS. You need a personal access token or an SSH key. 'Repository not found' can also mean you lack access.",
+  "steps": [
+   {
+    "do": "Option A: use SSH. Make a key and add the .pub file in your GitHub/GitLab settings:",
+    "cmd": "ssh-keygen -t ed25519 -C \"you@example.com\" && cat ~/.ssh/id_ed25519.pub"
+   },
+   {
+    "do": "Then switch the remote to SSH:",
+    "cmd": "git remote set-url origin git@github.com:USER/REPO.git"
+   },
+   {
+    "do": "Test it:",
+    "cmd": "ssh -T git@github.com"
+   },
+   {
+    "do": "Option B: create a personal access token on the website and paste it when git asks for a password. Store it so you are not asked each time:",
+    "cmd": "git config --global credential.helper store   # saves in plain text; 'cache' keeps it in memory instead"
+   }
+  ],
+  "see": [
+   "git",
+   "ssh-keygen"
+  ]
+ },
+ {
+  "id": "git-merge-conflict",
+  "title": "git: merge conflict",
+  "patterns": [
+   "CONFLICT \\(content\\): Merge conflict in (\\S+)",
+   "Automatic merge failed; fix conflicts",
+   "You have unmerged paths",
+   "needs merge"
+  ],
+  "keywords": [
+   "git",
+   "conflict",
+   "merge"
+  ],
+  "cause": "Two branches changed the same lines. Git marked them with <<<<<<<, ======= and >>>>>>> in the file and waits for you to choose.",
+  "steps": [
+   {
+    "do": "See which files conflict:",
+    "cmd": "git status"
+   },
+   {
+    "do": "Open {1}, keep the right lines and delete the marker lines."
+   },
+   {
+    "do": "Mark it fixed and finish:",
+    "cmd": "git add {1} && git commit"
+   },
+   {
+    "do": "Or give up the merge and go back:",
+    "cmd": "git merge --abort"
+   }
+  ],
+  "see": [
+   "git"
+  ]
+ },
+ {
+  "id": "git-local-changes",
+  "title": "git: your local changes would be overwritten",
+  "patterns": [
+   "Your local changes to the following files would be overwritten",
+   "Please commit your changes or stash them",
+   "untracked working tree files would be overwritten"
+  ],
+  "keywords": [
+   "git",
+   "stash",
+   "local changes"
+  ],
+  "cause": "You have uncommitted changes in files that the pull/checkout wants to change.",
+  "steps": [
+   {
+    "do": "Save your changes aside:",
+    "cmd": "git stash"
+   },
+   {
+    "do": "Do the pull or checkout:",
+    "cmd": "git pull"
+   },
+   {
+    "do": "Bring your changes back:",
+    "cmd": "git stash pop"
+   }
+  ],
+  "see": [
+   "git"
+  ]
+ },
+ {
+  "id": "pip-externally-managed",
+  "title": "pip: externally-managed-environment",
+  "patterns": [
+   "externally-managed-environment",
+   "This environment is externally managed"
+  ],
+  "keywords": [
+   "pip",
+   "python",
+   "externally managed",
+   "pep 668"
+  ],
+  "cause": "New distros stop pip from installing into the system Python, because that can break system tools that use Python.",
+  "steps": [
+   {
+    "do": "Best for a project: make a virtual environment and install there:",
+    "cmd": "python3 -m venv .venv && . .venv/bin/activate && pip install <package>"
+   },
+   {
+    "do": "For a command-line app, pipx installs it in its own space:",
+    "cmd": {
+     "debian": "sudo apt install pipx && pipx install <package>",
+     "rhel": "sudo dnf install pipx && pipx install <package>",
+     "arch": "sudo pacman -S python-pipx && pipx install <package>",
+     "suse": "sudo zypper install python3-pipx && pipx install <package>"
+    }
+   },
+   {
+    "do": "Or use the distro's packaged version if there is one:",
+    "cmd": {
+     "debian": "apt search python3-<package>",
+     "rhel": "dnf search python3-<package>",
+     "arch": "pacman -Ss python-<package>",
+     "suse": "zypper search python3-<package>"
+    }
+   }
+  ],
+  "note": "--break-system-packages works but can really break system tools. Prefer a venv.",
+  "see": [
+   "python3",
+   "pip"
+  ]
+ },
+ {
+  "id": "python-module-missing",
+  "title": "ModuleNotFoundError: No module named '{1}'",
+  "patterns": [
+   "No module named '([^']+)'",
+   "ModuleNotFoundError",
+   "ImportError: No module named (\\S+)"
+  ],
+  "keywords": [
+   "python",
+   "module",
+   "import",
+   "pip"
+  ],
+  "cause": "Python cannot find the library '{1}'. It is not installed for the Python you are running (each venv and each Python version has its own libraries), or the module name differs from the pip package name.",
+  "steps": [
+   {
+    "do": "Check which Python runs and where it looks:",
+    "cmd": "which python3; python3 -c 'import sys; print(sys.prefix)'"
+   },
+   {
+    "do": "If you use a virtual environment, activate it first:",
+    "cmd": ". .venv/bin/activate"
+   },
+   {
+    "do": "Install it with the same Python:",
+    "cmd": "python3 -m pip install {1}"
+   },
+   {
+    "do": "Some names differ: cv2 = opencv-python, yaml = pyyaml, PIL = pillow, sklearn = scikit-learn, bs4 = beautifulsoup4."
+   }
+  ],
+  "see": [
+   "python3",
+   "pip"
+  ]
+ },
+ {
+  "id": "npm-eacces",
+  "title": "npm: EACCES permission denied",
+  "patterns": [
+   "npm ERR! code EACCES",
+   "npm error code EACCES",
+   "EACCES: permission denied, (?:mkdir|open|access) '([^']+)'"
+  ],
+  "keywords": [
+   "npm",
+   "node",
+   "eacces",
+   "global install"
+  ],
+  "cause": "npm tried to write to a system folder (usually for a global -g install) that your user cannot write to.",
+  "steps": [
+   {
+    "do": "Tell npm to put global packages in your home folder:",
+    "cmd": "mkdir -p ~/.npm-global && npm config set prefix ~/.npm-global"
+   },
+   {
+    "do": "Add it to PATH (and to ~/.bashrc):",
+    "cmd": "export PATH=~/.npm-global/bin:$PATH"
+   },
+   {
+    "do": "If an earlier sudo npm left root-owned files in your home, take them back:",
+    "cmd": "sudo chown -R $USER:$USER ~/.npm"
+   }
+  ],
+  "note": "Avoid 'sudo npm install -g'; a node version manager (nvm, fnm) avoids the problem completely.",
+  "see": [
+   "npm",
+   "chown"
+  ]
+ },
+ {
+  "id": "docker-socket",
+  "title": "docker: permission denied on docker.sock / cannot connect to daemon",
+  "patterns": [
+   "permission denied while trying to connect to the Docker daemon socket",
+   "Cannot connect to the Docker daemon",
+   "Is the docker daemon running\\?",
+   "dial unix /var/run/docker.sock"
+  ],
+  "keywords": [
+   "docker",
+   "daemon",
+   "docker.sock"
+  ],
+  "cause": "Either the Docker service is not running, or your user is not allowed to talk to it (not in the 'docker' group).",
+  "steps": [
+   {
+    "do": "Start Docker and make it start at boot:",
+    "cmd": "sudo systemctl enable --now docker"
+   },
+   {
+    "do": "Let your user use Docker without sudo:",
+    "cmd": "sudo usermod -aG docker $USER"
+   },
+   {
+    "do": "Log out and in again (or run 'newgrp docker'), then test:",
+    "cmd": "docker run --rm hello-world"
+   }
+  ],
+  "note": "Members of the docker group effectively have root power on the machine.",
+  "see": [
+   "docker",
+   "systemctl",
+   "usermod"
+  ]
+ },
+ {
+  "id": "cron-not-running",
+  "title": "Cron job does not run",
+  "patterns": [
+   "\\(CRON\\) info \\(No MTA installed",
+   "crontab: installing new crontab",
+   "cron.*bad (?:minute|hour|day|command)",
+   "errors in crontab file"
+  ],
+  "keywords": [
+   "cron",
+   "crontab",
+   "scheduled job not running"
+  ],
+  "cause": "Cron runs jobs with a very small environment: a short PATH, no aliases, your home as the folder and output mailed (or lost). Jobs that work in a terminal often fail in cron because of this.",
+  "steps": [
+   {
+    "do": "Check the cron service runs:",
+    "cmd": {
+     "debian": "systemctl status cron",
+     "rhel": "systemctl status crond",
+     "arch": "systemctl status cronie",
+     "suse": "systemctl status cron"
+    }
+   },
+   {
+    "do": "Use full paths for every program and file, and save the output to a log to see errors:",
+    "cmd": "*/5 * * * * /usr/bin/python3 /home/me/job.py >> /home/me/job.log 2>&1"
+   },
+   {
+    "do": "Check cron saw the job run:",
+    "cmd": "journalctl -u cron -u crond --since today --no-pager | tail"
+   },
+   {
+    "do": "Remember % must be written \\% inside a crontab line."
+   }
+  ],
+  "see": [
+   "crontab",
+   "systemctl"
+  ]
+ },
+ {
+  "id": "grub-rescue",
+  "title": "grub rescue> / GRUB can't find the system",
+  "patterns": [
+   "grub rescue>",
+   "error: unknown filesystem",
+   "error: no such partition",
+   "Minimal BASH-like line editing is supported",
+   "error: file '/boot/grub/.*' not found"
+  ],
+  "keywords": [
+   "grub",
+   "boot",
+   "rescue",
+   "bootloader"
+  ],
+  "cause": "The boot loader cannot find its files or the Linux partition. This happens after resizing/moving partitions, installing Windows after Linux, or a failed update.",
+  "steps": [
+   {
+    "do": "Boot from a Linux live USB of the same distro."
+   },
+   {
+    "do": "Find your Linux partition and the EFI partition:",
+    "cmd": "lsblk -f"
+   },
+   {
+    "do": "Mount the system and switch into it (adjust sdXN; on EFI systems also mount the EFI partition at /mnt/boot/efi):",
+    "cmd": "sudo mount /dev/sdXN /mnt && for d in dev proc sys run; do sudo mount --rbind /$d /mnt/$d; done && sudo chroot /mnt"
+   },
+   {
+    "do": "Reinstall and rebuild GRUB inside the chroot:",
+    "cmd": {
+     "debian": "grub-install /dev/sdX && update-grub",
+     "rhel": "grub2-mkconfig -o /boot/grub2/grub.cfg   # on EFI: dnf reinstall shim-* grub2-efi-*",
+     "arch": "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB && grub-mkconfig -o /boot/grub/grub.cfg",
+     "suse": "grub2-install /dev/sdX && grub2-mkconfig -o /boot/grub2/grub.cfg"
+    }
+   },
+   {
+    "do": "Exit and reboot:",
+    "cmd": "exit; sudo reboot"
+   }
+  ],
+  "note": "Ubuntu users can also use the 'Boot-Repair' tool from a live USB.",
+  "see": [
+   "lsblk",
+   "mount",
+   "chroot"
+  ]
+ },
+ {
+  "id": "emergency-mode",
+  "title": "You are in emergency mode",
+  "patterns": [
+   "You are in emergency mode",
+   "Give root password for maintenance",
+   "Dependency failed for /",
+   "Timed out waiting for device",
+   "Welcome to emergency mode"
+  ],
+  "keywords": [
+   "emergency mode",
+   "boot failed",
+   "fstab"
+  ],
+  "cause": "A disk listed in /etc/fstab could not be mounted at boot (removed drive, changed UUID, typo, damaged filesystem), so systemd stopped in a minimal mode.",
+  "steps": [
+   {
+    "do": "Type the root password (or press Enter if asked), then read what failed:",
+    "cmd": "journalctl -xb | grep -iE 'fail|error' | head -30"
+   },
+   {
+    "do": "Compare fstab with the real disks (UUIDs must match):",
+    "cmd": "cat /etc/fstab; lsblk -f"
+   },
+   {
+    "do": "Make the root filesystem writable so you can edit:",
+    "cmd": "mount -o remount,rw /"
+   },
+   {
+    "do": "Fix the wrong line, or add 'nofail' to optional drives so boot continues without them:",
+    "cmd": "UUID=xxxx  /data  ext4  defaults,nofail  0 2"
+   },
+   {
+    "do": "If a filesystem is damaged, check it (it must be unmounted):",
+    "cmd": "fsck -y /dev/sdXN"
+   },
+   {
+    "do": "Reboot:",
+    "cmd": "systemctl reboot"
+   }
+  ],
+  "see": [
+   "fstab",
+   "lsblk",
+   "fsck",
+   "journalctl"
+  ]
+ },
+ {
+  "id": "kernel-panic",
+  "title": "Kernel panic / VFS: Unable to mount root fs",
+  "patterns": [
+   "Kernel panic",
+   "VFS: Unable to mount root fs",
+   "not syncing",
+   "end Kernel panic"
+  ],
+  "keywords": [
+   "kernel panic",
+   "boot",
+   "initramfs"
+  ],
+  "cause": "The kernel hit an error it cannot recover from. At boot it is usually a broken or missing initramfs (after an interrupted update) or a wrong root= setting; while running it can be hardware or a driver.",
+  "steps": [
+   {
+    "do": "At the GRUB menu choose 'Advanced options' and boot an older kernel."
+   },
+   {
+    "do": "Once booted, rebuild the initramfs for all kernels:",
+    "cmd": {
+     "debian": "sudo update-initramfs -u -k all",
+     "rhel": "sudo dracut -f --regenerate-all",
+     "arch": "sudo mkinitcpio -P",
+     "suse": "sudo dracut -f --regenerate-all"
+    }
+   },
+   {
+    "do": "Then update the GRUB menu:",
+    "cmd": {
+     "debian": "sudo update-grub",
+     "rhel": "sudo grub2-mkconfig -o /boot/grub2/grub.cfg",
+     "arch": "sudo grub-mkconfig -o /boot/grub/grub.cfg",
+     "suse": "sudo grub2-mkconfig -o /boot/grub2/grub.cfg"
+    }
+   },
+   {
+    "do": "If it panics while running, read the previous boot's log:",
+    "cmd": "journalctl -b -1 -k | tail -50"
+   }
+  ],
+  "see": [
+   "journalctl",
+   "dmesg"
+  ]
+ },
+ {
+  "id": "initramfs-prompt",
+  "title": "(initramfs) prompt / BusyBox at boot",
+  "patterns": [
+   "\\(initramfs\\)",
+   "BusyBox v[\\d.]+ .*built-in shell",
+   "ALERT! .* does not exist",
+   "Gave up waiting for root"
+  ],
+  "keywords": [
+   "initramfs",
+   "busybox",
+   "boot"
+  ],
+  "cause": "Early boot could not find or mount the root filesystem, often because it has errors after a power loss.",
+  "steps": [
+   {
+    "do": "Find the partition named in the message (or list them):",
+    "cmd": "blkid"
+   },
+   {
+    "do": "Repair it right here:",
+    "cmd": "fsck -y /dev/sdXN"
+   },
+   {
+    "do": "Continue booting:",
+    "cmd": "exit"
+   }
+  ],
+  "see": [
+   "fsck",
+   "blkid"
+  ]
+ },
+ {
+  "id": "io-error",
+  "title": "Input/output error (disk problem)",
+  "patterns": [
+   "Input/output error",
+   "I/O error, dev (\\S+?),",
+   "Buffer I/O error on dev (\\S+?),",
+   "blk_update_request: I/O error",
+   "EIO"
+  ],
+  "keywords": [
+   "i/o error",
+   "bad sector",
+   "disk failing"
+  ],
+  "cause": "The disk (or cable, USB port, card) could not read or write some data. It may be failing. Treat this as urgent.",
+  "steps": [
+   {
+    "do": "Back up important files now, before anything else."
+   },
+   {
+    "do": "See the kernel's disk errors:",
+    "cmd": "sudo dmesg -T | grep -iE 'i/o error|ata|nvme|sd[a-z]' | tail -30"
+   },
+   {
+    "do": "Check the disk's health report:",
+    "cmd": "sudo smartctl -H -a /dev/{1}   # install the smartmontools package"
+   },
+   {
+    "do": "Try another cable or USB port for external drives."
+   },
+   {
+    "do": "If SMART shows reallocated or pending sectors growing, replace the disk."
+   }
+  ],
+  "see": [
+   "smartctl",
+   "dmesg"
+  ]
+ },
+ {
+  "id": "fstab-mount-error",
+  "title": "mount: can't find UUID / special device does not exist",
+  "patterns": [
+   "can't find UUID=([\\w-]+)",
+   "special device (\\S+) does not exist",
+   "mount: .*: can't find in /etc/fstab",
+   "mount point (\\S+) does not exist"
+  ],
+  "keywords": [
+   "fstab",
+   "uuid",
+   "mount point"
+  ],
+  "cause": "The device or mount point named in the command or in /etc/fstab does not exist. Disk UUIDs change when a partition is reformatted.",
+  "steps": [
+   {
+    "do": "List the real UUIDs:",
+    "cmd": "lsblk -f; sudo blkid"
+   },
+   {
+    "do": "Create a missing mount point folder:",
+    "cmd": "sudo mkdir -p /mnt/data"
+   },
+   {
+    "do": "Correct /etc/fstab, then test all entries without rebooting:",
+    "cmd": "sudo findmnt --verify && sudo mount -a"
+   }
+  ],
+  "see": [
+   "mount",
+   "lsblk",
+   "blkid"
+  ]
+ },
+ {
+  "id": "locale",
+  "title": "Cannot set LC_ALL / locale warnings",
+  "patterns": [
+   "setlocale: LC_ALL: cannot change locale",
+   "Setting locale failed",
+   "perl: warning: Falling back to",
+   "cannot change locale \\(([^)]+)\\)"
+  ],
+  "keywords": [
+   "locale",
+   "lc_all",
+   "lang",
+   "utf-8"
+  ],
+  "cause": "The language/region setting your session asks for is not generated on this machine. Often your own computer sends its locale over ssh.",
+  "steps": [
+   {
+    "do": "See what is set and what exists:",
+    "cmd": "locale; locale -a"
+   },
+   {
+    "do": "Generate the missing locale:",
+    "cmd": {
+     "debian": "sudo locale-gen en_US.UTF-8 && sudo update-locale LANG=en_US.UTF-8",
+     "rhel": "sudo dnf install glibc-langpack-en",
+     "arch": "sudo sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen && sudo locale-gen",
+     "suse": "sudo zypper install glibc-locale"
+    }
+   },
+   {
+    "do": "Set the system language:",
+    "cmd": "sudo localectl set-locale LANG=en_US.UTF-8"
+   }
+  ],
+  "see": [
+   "localectl",
+   "locale"
+  ]
+ },
+ {
+  "id": "x-display",
+  "title": "cannot open display / no DISPLAY",
+  "patterns": [
+   "cannot open display",
+   "Can't open display",
+   "Could not connect to display",
+   "qt.qpa.xcb: could not connect to display",
+   "no \\$DISPLAY environment variable",
+   "Gtk-WARNING .* cannot open display"
+  ],
+  "keywords": [
+   "display",
+   "x11",
+   "gui",
+   "ssh -X"
+  ],
+  "cause": "A graphical program was started where there is no screen to show it: over plain ssh, from a different user, or from a service.",
+  "steps": [
+   {
+    "do": "Over ssh, turn on X forwarding:",
+    "cmd": "ssh -X user@server"
+   },
+   {
+    "do": "As another user (e.g. sudo) on a desktop, run graphical programs as yourself instead, or allow access:",
+    "cmd": "xhost +si:localuser:root"
+   },
+   {
+    "do": "Check the variable:",
+    "cmd": "echo $DISPLAY $WAYLAND_DISPLAY"
+   }
+  ],
+  "see": [
+   "ssh"
+  ]
+ },
+ {
+  "id": "wifi-blocked",
+  "title": "Wi-Fi is blocked (rfkill) / no Wi-Fi adapter",
+  "patterns": [
+   "Soft blocked: yes",
+   "Hard blocked: yes",
+   "Operation not possible due to RF-kill",
+   "No Wi-Fi Adapter Found",
+   "Wi-Fi is disabled"
+  ],
+  "keywords": [
+   "wifi",
+   "rfkill",
+   "wireless",
+   "adapter"
+  ],
+  "cause": "Wireless is switched off by software (soft block) or by a hardware switch/key (hard block), or the Wi-Fi card has no driver.",
+  "steps": [
+   {
+    "do": "See the block state:",
+    "cmd": "rfkill list"
+   },
+   {
+    "do": "Remove a soft block:",
+    "cmd": "sudo rfkill unblock wifi && nmcli radio wifi on"
+   },
+   {
+    "do": "A hard block needs the laptop's Wi-Fi key or switch (or a BIOS setting)."
+   },
+   {
+    "do": "If no adapter shows, find the card and whether it has a driver:",
+    "cmd": "lspci -nnk | grep -iA3 net; lsusb"
+   },
+   {
+    "do": "Many cards need firmware packages:",
+    "cmd": {
+     "debian": "sudo apt install firmware-linux linux-firmware   # names differ between Debian and Ubuntu",
+     "rhel": "sudo dnf install linux-firmware",
+     "arch": "sudo pacman -S linux-firmware",
+     "suse": "sudo zypper install kernel-firmware"
+    }
+   }
+  ],
+  "see": [
+   "rfkill",
+   "nmcli",
+   "lspci"
+  ]
+ },
+ {
+  "id": "time-sync",
+  "title": "Clock is wrong / time not synced",
+  "patterns": [
+   "System clock synchronized: no",
+   "NTP service: inactive",
+   "clock skew detected",
+   "Clock skew detected",
+   "is in the future"
+  ],
+  "keywords": [
+   "time",
+   "clock",
+   "ntp",
+   "sync"
+  ],
+  "cause": "The system clock is off. This breaks HTTPS, package updates, make and logins with tokens.",
+  "steps": [
+   {
+    "do": "Look at the clock and sync status:",
+    "cmd": "timedatectl"
+   },
+   {
+    "do": "Turn on automatic time sync:",
+    "cmd": "sudo timedatectl set-ntp true"
+   },
+   {
+    "do": "Set the right time zone (example):",
+    "cmd": "sudo timedatectl set-timezone Asia/Karachi"
+   },
+   {
+    "do": "With dual-boot Windows, use local time in the hardware clock to stop the clock jumping:",
+    "cmd": "sudo timedatectl set-local-rtc 1"
+   }
+  ],
+  "see": [
+   "timedatectl",
+   "date"
+  ]
+ },
+ {
+  "id": "zombie-process",
+  "title": "Zombie (defunct) processes",
+  "patterns": [
+   "<defunct>",
+   "zombie"
+  ],
+  "keywords": [
+   "zombie",
+   "defunct"
+  ],
+  "cause": "A finished child process waits for its parent to collect its exit status. Zombies use no memory or CPU; they only matter if thousands pile up, which means the parent program has a bug.",
+  "steps": [
+   {
+    "do": "List zombies with their parent:",
+    "cmd": "ps -eo pid,ppid,stat,comm | awk '$3 ~ /Z/'"
+   },
+   {
+    "do": "Restart or stop the parent (the PPID column); the zombies go away with it:",
+    "cmd": "kill <PPID>"
+   }
+  ],
+  "note": "You cannot kill a zombie itself; it is already dead.",
+  "see": [
+   "ps",
+   "kill"
+  ]
+ },
+ {
+  "id": "syntax-error-bash",
+  "title": "bash: syntax error near unexpected token",
+  "patterns": [
+   "syntax error near unexpected token",
+   "unexpected end of file",
+   "syntax error: unexpected",
+   "unary operator expected",
+   "integer expression expected",
+   "\\[: missing `\\]'"
+  ],
+  "keywords": [
+   "bash",
+   "syntax error",
+   "script"
+  ],
+  "cause": "The shell could not read your script or command line: a missing quote, fi, done or ], a missing space inside [ ], or Windows line endings.",
+  "steps": [
+   {
+    "do": "Check the script without running it:",
+    "cmd": "bash -n script.sh"
+   },
+   {
+    "do": "Look for Windows line endings and remove them:",
+    "cmd": "cat -A script.sh | grep -c '\\^M'; sed -i 's/\\r$//' script.sh"
+   },
+   {
+    "do": "In tests, put spaces inside the brackets and quote variables: [ \"$a\" = \"b\" ]."
+   },
+   {
+    "do": "Run it with tracing to see the line that fails:",
+    "cmd": "bash -x script.sh"
+   },
+   {
+    "do": "If installed, shellcheck explains most mistakes:",
+    "cmd": "shellcheck script.sh"
+   }
+  ],
+  "see": [
+   "bash",
+   "shellcheck"
+  ]
+ },
+ {
+  "id": "make-not-found",
+  "title": "make / gcc not found, or missing build headers",
+  "patterns": [
+   "make: not found",
+   "make: command not found",
+   "gcc: command not found",
+   "cc: not found",
+   "fatal error: (\\S+\\.h): No such file",
+   "error: command 'gcc' failed",
+   "Python.h: No such file"
+  ],
+  "keywords": [
+   "build",
+   "compile",
+   "gcc",
+   "make",
+   "headers"
+  ],
+  "cause": "Building from source needs compilers and header files that are not installed by default. A missing '{1}' header means its -dev/-devel package is missing.",
+  "steps": [
+   {
+    "do": "Install the basic build tools:",
+    "cmd": {
+     "debian": "sudo apt install build-essential",
+     "rhel": "sudo dnf groupinstall 'Development Tools'",
+     "arch": "sudo pacman -S base-devel",
+     "suse": "sudo zypper install -t pattern devel_basis"
+    }
+   },
+   {
+    "do": "Find the package that has the missing header:",
+    "cmd": {
+     "debian": "apt-file search {1}",
+     "rhel": "dnf provides '*/{1}'",
+     "arch": "pacman -F {1}",
+     "suse": "zypper search --provides {1}"
+    }
+   },
+   {
+    "do": "For Python.h install the Python development package:",
+    "cmd": {
+     "debian": "sudo apt install python3-dev",
+     "rhel": "sudo dnf install python3-devel",
+     "arch": "# included in python",
+     "suse": "sudo zypper install python3-devel"
+    }
+   }
+  ],
+  "see": [
+   "make",
+   "gcc"
+  ]
+ },
+ {
+  "id": "snap-errors",
+  "title": "snap: error / snapd not running",
+  "patterns": [
+   "error: cannot communicate with server",
+   "snap \"([^\"]+)\" is not installed",
+   "error: too early for operation",
+   "cannot perform the following tasks"
+  ],
+  "keywords": [
+   "snap",
+   "snapd"
+  ],
+  "cause": "The snapd service is not running, still starting, or a snap change is stuck.",
+  "steps": [
+   {
+    "do": "Start snapd:",
+    "cmd": "sudo systemctl enable --now snapd.socket"
+   },
+   {
+    "do": "See running and failed snap jobs:",
+    "cmd": "snap changes"
+   },
+   {
+    "do": "Cancel a stuck job by its ID:",
+    "cmd": "sudo snap abort <ID>"
+   }
+  ],
+  "see": [
+   "snap"
+  ]
+ },
+ {
+  "id": "swap-not-active",
+  "title": "swapon failed / swap file errors",
+  "patterns": [
+   "swapon: .*: (?:read swap header failed|Invalid argument|insecure permissions)",
+   "swapfile has holes",
+   "skipping - it appears to have holes"
+  ],
+  "keywords": [
+   "swap",
+   "swapon",
+   "swapfile"
+  ],
+  "cause": "The swap file was not prepared correctly (made with cp or on btrfs without disabling copy-on-write), or has unsafe permissions.",
+  "steps": [
+   {
+    "do": "Make it again properly (ext4/xfs):",
+    "cmd": "sudo swapoff /swapfile; sudo rm /swapfile; sudo dd if=/dev/zero of=/swapfile bs=1M count=4096 status=progress && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
+   },
+   {
+    "do": "On btrfs:",
+    "cmd": "sudo btrfs filesystem mkswapfile --size 4g /swap/swapfile && sudo swapon /swap/swapfile"
+   }
+  ],
+  "see": [
+   "swapon",
+   "free"
+  ]
+ },
+ {
+  "id": "user-exists",
+  "title": "useradd: user or group already exists",
+  "patterns": [
+   "useradd: user '([^']+)' already exists",
+   "groupadd: group '([^']+)' already exists",
+   "adduser: The user `([^']+)' already exists"
+  ],
+  "keywords": [
+   "useradd",
+   "user exists"
+  ],
+  "cause": "There is already an account (or group) called '{1}'.",
+  "steps": [
+   {
+    "do": "See the existing account:",
+    "cmd": "id {1}; getent passwd {1}"
+   },
+   {
+    "do": "Change its settings instead of creating it again, e.g. add to a group:",
+    "cmd": "sudo usermod -aG GROUP {1}"
+   }
+  ],
+  "see": [
+   "id",
+   "usermod",
+   "useradd"
+  ]
+ },
+ {
+  "id": "chown-invalid-user",
+  "title": "chown: invalid user",
+  "patterns": [
+   "chown: invalid user:? '([^']+)'",
+   "chown: invalid group:? '([^']+)'"
+  ],
+  "keywords": [
+   "chown",
+   "invalid user"
+  ],
+  "cause": "The user or group name '{1}' does not exist on this machine.",
+  "steps": [
+   {
+    "do": "List real users and groups:",
+    "cmd": "getent passwd | cut -d: -f1; getent group | cut -d: -f1"
+   },
+   {
+    "do": "Use the right name, e.g. your own:",
+    "cmd": "sudo chown $USER:$USER file"
+   }
+  ],
+  "see": [
+   "chown",
+   "id"
+  ]
+ },
+ {
+  "id": "tar-errors",
+  "title": "tar: not in gzip format / unexpected EOF",
+  "patterns": [
+   "gzip: stdin: not in gzip format",
+   "tar: Error is not recoverable",
+   "Unexpected EOF in archive",
+   "tar: Child returned status",
+   "This does not look like a tar archive"
+  ],
+  "keywords": [
+   "tar",
+   "gzip",
+   "archive",
+   "extract"
+  ],
+  "cause": "The file is not the archive type you told tar it is (for example .tar.xz or a plain .tar, or an HTML error page saved by a download), or the download is incomplete.",
+  "steps": [
+   {
+    "do": "Ask what the file really is:",
+    "cmd": "file archive.tar.gz"
+   },
+   {
+    "do": "Let tar detect the type itself (works for gz, bz2, xz, zst):",
+    "cmd": "tar -xf archive.tar.gz"
+   },
+   {
+    "do": "If 'file' says HTML or the size is tiny, download it again."
+   }
+  ],
+  "see": [
+   "tar",
+   "file"
+  ]
+ },
+ {
+  "id": "argument-missing-operand",
+  "title": "missing operand / missing destination file operand",
+  "patterns": [
+   "missing operand",
+   "missing destination file operand",
+   "missing file operand"
+  ],
+  "keywords": [
+   "missing operand",
+   "usage"
+  ],
+  "cause": "The command needs a name or path after it and you did not give one (or a variable you used was empty).",
+  "steps": [
+   {
+    "do": "Add the missing part, e.g. source AND destination for cp/mv:",
+    "cmd": "cp file.txt /backup/"
+   },
+   {
+    "do": "If you used a variable, check it is not empty:",
+    "cmd": "echo \"[$MYVAR]\""
+   }
+  ],
+  "see": [
+   "cp",
+   "mv"
+  ]
+ },
+ {
+  "id": "is-a-directory",
+  "title": "Is a directory / omitting directory",
+  "patterns": [
+   "Is a directory",
+   "omitting directory",
+   "cannot remove '([^']+)': Is a directory",
+   "-r not specified; omitting directory"
+  ],
+  "keywords": [
+   "is a directory",
+   "omitting directory"
+  ],
+  "cause": "The command expected a file but got a folder. cp and rm need -r to work on folders.",
+  "steps": [
+   {
+    "do": "Copy a folder:",
+    "cmd": "cp -r folder /destination/"
+   },
+   {
+    "do": "Remove an empty folder:",
+    "cmd": "rmdir folder"
+   },
+   {
+    "do": "Remove a folder and everything in it (check the name first!):",
+    "cmd": "rm -r folder"
+   }
+  ],
+  "see": [
+   "cp",
+   "rm",
+   "rmdir"
+  ],
+  "generic": true
+ },
+ {
+  "id": "directory-not-empty",
+  "title": "Directory not empty",
+  "patterns": [
+   "Directory not empty",
+   "failed to remove '([^']+)': Directory not empty"
+  ],
+  "keywords": [
+   "directory not empty",
+   "rmdir"
+  ],
+  "cause": "rmdir only removes empty folders.",
+  "steps": [
+   {
+    "do": "See what is inside, including hidden files:",
+    "cmd": "ls -la {1}"
+   },
+   {
+    "do": "If you really want it all gone:",
+    "cmd": "rm -r {1}"
+   }
+  ],
+  "see": [
+   "rm",
+   "rmdir",
+   "ls"
+  ]
+ },
+ {
+  "id": "nvidia-driver",
+  "title": "NVIDIA driver not loaded / nvidia-smi fails",
+  "patterns": [
+   "NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver",
+   "nvidia-smi: command not found",
+   "Failed to initialize NVML",
+   "nouveau .* failed"
+  ],
+  "keywords": [
+   "nvidia",
+   "gpu",
+   "driver",
+   "cuda"
+  ],
+  "cause": "The NVIDIA kernel driver is not installed, not built for the running kernel (after a kernel update), or blocked by Secure Boot.",
+  "steps": [
+   {
+    "do": "See the card and which driver is in use:",
+    "cmd": "lspci -k | grep -iA3 vga"
+   },
+   {
+    "do": "Install the driver the distro way:",
+    "cmd": {
+     "debian": "sudo ubuntu-drivers install   # Debian: sudo apt install nvidia-driver",
+     "rhel": "sudo dnf install akmod-nvidia   # needs RPM Fusion",
+     "arch": "sudo pacman -S nvidia",
+     "suse": "sudo zypper install-new-recommends --repo NVIDIA"
+    }
+   },
+   {
+    "do": "With Secure Boot on, the driver must be signed: follow the MOK enrollment screen after reboot, or check:",
+    "cmd": "mokutil --sb-state"
+   },
+   {
+    "do": "Reboot and test:",
+    "cmd": "nvidia-smi"
+   }
+  ],
+  "see": [
+   "lspci",
+   "dmesg"
+  ]
+ },
+ {
+  "id": "nginx-config",
+  "title": "nginx: configuration test failed",
+  "patterns": [
+   "nginx: \\[emerg\\]",
+   "nginx: configuration file .* test failed",
+   "\\[emerg\\] .* bind\\(\\) to"
+  ],
+  "keywords": [
+   "nginx",
+   "emerg",
+   "config"
+  ],
+  "cause": "nginx found a mistake in its configuration (typo, missing semicolon, unknown directive, duplicate server) or could not open a file or port it needs. The [emerg] line says the file and line number.",
+  "steps": [
+   {
+    "do": "Test the config and read the exact file:line:",
+    "cmd": "sudo nginx -t"
+   },
+   {
+    "do": "Fix that line (a missing ';' at the end is the most common cause)."
+   },
+   {
+    "do": "If it cannot bind to port 80/443, something else (often apache) is using it:",
+    "cmd": "sudo ss -ltnp | grep -E ':80 |:443 '"
+   },
+   {
+    "do": "Reload when the test passes:",
+    "cmd": "sudo systemctl reload nginx"
+   }
+  ],
+  "see": [
+   "nginx",
+   "ss",
+   "systemctl"
+  ]
+ },
+ {
+  "id": "mysql-access-denied",
+  "title": "MySQL/MariaDB: Access denied for user",
+  "patterns": [
+   "Access denied for user '([^']+)'@",
+   "ERROR 1045 \\(28000\\)",
+   "ERROR 2002 \\(HY000\\): Can't connect to local (?:MySQL|server)"
+  ],
+  "keywords": [
+   "mysql",
+   "mariadb",
+   "access denied",
+   "database"
+  ],
+  "cause": "Wrong password, the user does not exist for that host (user@localhost and user@'%' are different users), or (ERROR 2002) the server is not running.",
+  "steps": [
+   {
+    "do": "If it is ERROR 2002, start the server:",
+    "cmd": "sudo systemctl start mariadb   # or mysql / mysqld"
+   },
+   {
+    "do": "On many distros root logs in with the system account, not a password:",
+    "cmd": "sudo mysql"
+   },
+   {
+    "do": "Inside, check and set the user (example):",
+    "cmd": "SELECT user,host FROM mysql.user;\nALTER USER '{1}'@'localhost' IDENTIFIED BY 'new-password';"
+   }
+  ],
+  "see": [
+   "systemctl"
+  ]
+ },
+ {
+  "id": "postgres-peer",
+  "title": "PostgreSQL: Peer authentication failed / role does not exist",
+  "patterns": [
+   "Peer authentication failed for user \"([^\"]+)\"",
+   "role \"([^\"]+)\" does not exist",
+   "could not connect to server: No such file or directory",
+   "connection to server on socket .* failed"
+  ],
+  "keywords": [
+   "postgres",
+   "postgresql",
+   "psql",
+   "peer authentication"
+  ],
+  "cause": "By default PostgreSQL lets a local user in only as the database role with the same name (peer auth), and the role '{1}' may not exist. 'No such file' means the server is not running.",
+  "steps": [
+   {
+    "do": "Start the server if needed:",
+    "cmd": "sudo systemctl start postgresql"
+   },
+   {
+    "do": "Connect as the postgres admin account:",
+    "cmd": "sudo -u postgres psql"
+   },
+   {
+    "do": "Create a role and database for your user:",
+    "cmd": "sudo -u postgres createuser --createdb $USER && createdb $USER"
+   },
+   {
+    "do": "To use passwords instead, change 'peer' to 'scram-sha-256' in pg_hba.conf and reload:",
+    "cmd": "sudo -u postgres psql -c 'SHOW hba_file;'"
+   }
+  ],
+  "see": [
+   "systemctl"
+  ]
+ },
+ {
+  "id": "curl-http-error",
+  "title": "HTTP 403 / 404 / 500 from curl or wget",
+  "patterns": [
+   "The requested URL returned error: (\\d{3})",
+   "ERROR (\\d{3}): ",
+   "HTTP request sent, awaiting response\\.\\.\\. (\\d{3})"
+  ],
+  "keywords": [
+   "http",
+   "403",
+   "404",
+   "500",
+   "curl",
+   "wget"
+  ],
+  "cause": "The server answered with error code {1}. 404 = the address is wrong or the file moved. 403 = you are not allowed (login, token, or blocked user agent). 5xx = the server itself has a problem.",
+  "steps": [
+   {
+    "do": "See the full answer, including headers:",
+    "cmd": "curl -sSIL URL"
+   },
+   {
+    "do": "For 404, check the address (case matters) and follow redirects:",
+    "cmd": "curl -L -O URL"
+   },
+   {
+    "do": "For 401/403, send the needed token or login:",
+    "cmd": "curl -H \"Authorization: Bearer TOKEN\" URL"
+   },
+   {
+    "do": "For 5xx, wait and retry; it is not your side:",
+    "cmd": "curl --retry 5 --retry-delay 3 -O URL"
+   }
+  ],
+  "see": [
+   "curl",
+   "wget"
+  ]
+ },
+ {
+  "id": "sshd-config",
+  "title": "sshd will not start / bad configuration",
+  "patterns": [
+   "sshd\\[\\d+\\]: error: Bind to port \\d+ on .* failed",
+   "/etc/ssh/sshd_config line \\d+: ",
+   "sshd: no hostkeys available",
+   "Missing privilege separation directory"
+  ],
+  "keywords": [
+   "sshd",
+   "ssh server",
+   "sshd_config"
+  ],
+  "cause": "The SSH server config has an error, its host keys are missing, or its port is taken.",
+  "steps": [
+   {
+    "do": "Test the config (prints the bad line):",
+    "cmd": "sudo sshd -t"
+   },
+   {
+    "do": "Recreate missing host keys:",
+    "cmd": "sudo ssh-keygen -A"
+   },
+   {
+    "do": "Restart and check:",
+    "cmd": "sudo systemctl restart sshd 2>/dev/null || sudo systemctl restart ssh; systemctl status ssh sshd --no-pager"
+   }
+  ],
+  "note": "On a remote server keep your current session open while testing, so a mistake does not lock you out.",
+  "see": [
+   "ssh",
+   "systemctl"
+  ]
+ },
+ {
+  "id": "apt-held-back",
+  "title": "The following packages have been kept back",
+  "patterns": [
+   "The following packages have been kept back",
+   "packages have been kept back"
+  ],
+  "keywords": [
+   "kept back",
+   "apt upgrade"
+  ],
+  "cause": "apt upgrade will not install new packages or remove any, so updates that need that are held. Ubuntu also rolls some updates out in stages.",
+  "steps": [
+   {
+    "do": "Usually it is fine to wait a day. To install a specific held package:",
+    "cmd": "sudo apt install --only-upgrade <package>"
+   },
+   {
+    "do": "Or allow apt to add/remove packages as needed (read the list it shows before saying yes):",
+    "cmd": "sudo apt full-upgrade"
+   }
+  ],
+  "see": [
+   "apt"
+  ]
+ }
+]
