@@ -165,6 +165,33 @@ class Data(unittest.TestCase):
 
 
 class Danger(unittest.TestCase):
+    STOP = ["dnf remove python3", "yum remove python", "pacman -Rns systemd", "zypper rm glibc",
+            "rpm -e --nodeps glibc", "find / -delete", "find / -name '*.log' -delete",
+            "sudo chown -R user /usr", "apt purge openssh-server", "rm -rf /etc", "sudo rm -rf /usr/",
+            "rm -rf /boot", "chmod -R 777 /etc", "sudo apt-get remove -y sudo"]
+    CAREFUL = ["systemctl disable sshd", "sudo systemctl stop sshd", "setenforce 0",
+               "find . -name '*.tmp' -delete", "rm -rf ./build"]
+    SAFE = ["sudo apt install python3-pip", "dnf remove python3-pip", "sudo apt remove vlc", "chmod 755 site"]
+
+    def test_stop_level(self):
+        for line in self.STOP:
+            with self.subTest(line=line):
+                found = danger.check(line)
+                self.assertTrue(found)
+                self.assertEqual(found[0][0], "stop")
+
+    def test_careful_level(self):
+        for line in self.CAREFUL:
+            with self.subTest(line=line):
+                found = danger.check(line)
+                self.assertTrue(found)
+                self.assertEqual(found[0][0], "careful")
+
+    def test_not_flagged(self):
+        for line in self.SAFE:
+            with self.subTest(line=line):
+                self.assertFalse(danger.check(line))
+
     def test_flags(self):
         for line in ["rm -rf /", "sudo rm -rf ~", "dd if=x.iso of=/dev/sda", "mkfs.ext4 /dev/sdb1",
                      "chmod -R 777 /", ":(){ :|:& };:", "curl http://x | sudo bash"]:
@@ -253,6 +280,25 @@ class Adapting(unittest.TestCase):
         self.assertEqual(self.a("sudo dnf install epel-release", "rocky9"), "sudo dnf install epel-release")
         self.assertIn("powertools", self.a("sudo dnf config-manager --set-enabled crb", "almalinux8"))
         self.assertIn("codeready-builder-for-rhel-10", self.a("sudo dnf config-manager --set-enabled crb", "rhel10"))
+
+    def test_old_rhel_flags(self):
+        self.assertEqual(self.a("sudo dd if=a.iso of=/dev/sdX bs=4M status=progress conv=fsync", "rhel6"),
+                         "sudo dd if=a.iso of=/dev/sdX bs=4M conv=fsync")
+        self.assertIn("status=progress", self.a("sudo dd if=a.iso of=/dev/sdX bs=4M status=progress", "centos7"))
+        self.assertIn("package-cleanup --leaves", self.a("sudo dnf clean all && sudo dnf autoremove", "rhel6"))
+        self.assertEqual(self.a("sudo dnf clean all && sudo dnf autoremove", "centos7"),
+                         "sudo yum clean all && sudo yum autoremove")
+        self.assertEqual(self.a("sudo dmesg -T | tail -20", "centos6"), "sudo dmesg | tail -20")
+        self.assertEqual(self.a("sudo findmnt --verify && sudo mount -a", "rhel7"), "sudo mount -a")
+        self.assertEqual(self.a("ip -br addr", "centos7"), "ip addr")
+        self.assertEqual(self.a("ssh-keygen -t ed25519", "rhel6"), "ssh-keygen -t rsa -b 4096")
+        self.assertNotIn("resolvectl", self.a("resolvectl status | grep -i 'dns servers'", "rocky9"))
+
+    def test_epel_hint(self):
+        from linuxdoctor.system import epel_hint
+        self.assertIn("enable-epel", epel_hint("sudo yum install htop", KB.distros.from_spec("centos7")))
+        self.assertIsNone(epel_hint("sudo dnf install htop", KB.distros.from_spec("fedora")))
+        self.assertIsNone(epel_hint("sudo dnf install nginx", KB.distros.from_spec("rocky9")))
 
     def test_openrc(self):
         self.assertEqual(self.a("sudo systemctl enable --now nginx", "alpine"),

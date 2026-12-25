@@ -198,18 +198,23 @@ def _segments(line):
 
 def _sysv(seg):
     """systemd -> SysV init (Red Hat / CentOS 6)."""
+    m = re.match(r"^(\s*\(?)(.*?)(\)?\s*)$", seg, re.S)
+    lead, inner, tail = m.group(1), m.group(2), m.group(3)
+    if lead.strip() or tail.strip():
+        out = _sysv(inner)
+        return lead + out + tail if out else ""
     s = seg
     sudo = "sudo " if re.match(r"\s*sudo\s", s) else ""
     body = re.sub(r"^\s*sudo\s+", "", s)
-    m = re.match(r"systemctl\s+(?:--now\s+)?enable\s+--now\s+([\w@.-]+)|systemctl\s+enable\s+--now\s+([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+(?:--now\s+)?enable\s+--now\s+([\w@.{}<>-]+)|systemctl\s+enable\s+--now\s+([\w@.{}<>-]+)", body)
     if m:
         name = (m.group(1) or m.group(2)).replace(".service", "")
         return "%schkconfig %s on && %sservice %s start" % (sudo, name, sudo, name)
-    m = re.match(r"systemctl\s+(enable|disable)\s+([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+(enable|disable)\s+([\w@.{}<>-]+)", body)
     if m:
         name = m.group(2).replace(".service", "")
         return "%schkconfig %s %s" % (sudo, name, "on" if m.group(1) == "enable" else "off")
-    m = re.match(r"systemctl\s+(start|stop|restart|reload|status|is-active)\s+(?:-\S+\s+)*([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+(start|stop|restart|reload|status|is-active)\s+(?:-\S+\s+)*([\w@.{}<>-]+)", body)
     if m:
         action = "status" if m.group(1) == "is-active" else m.group(1)
         return "%sservice %s %s" % (sudo, m.group(2).replace(".service", ""), action)
@@ -224,7 +229,7 @@ def _sysv(seg):
         return sudo + m.group(1)
     if body.startswith("systemctl edit"):
         return "# no systemd here: edit the service's file in /etc/sysconfig/ or /etc/init.d/"
-    m = re.match(r"journalctl\s.*?-u\s+([\w@.-]+)", body)
+    m = re.match(r"journalctl\s.*?-u\s+([\w@.{}<>-]+)", body)
     if m:
         return "%sgrep -i %s /var/log/messages | tail -50" % (sudo, m.group(1).replace(".service", ""))
     if body.startswith("journalctl") and "vacuum" in body:
@@ -248,7 +253,7 @@ def _sysv(seg):
     if body.startswith("localectl"):
         return "cat /etc/sysconfig/i18n   # edit LANG= there"
     if body.startswith("systemd-analyze"):
-        return "# no systemd-analyze here; check /var/log/boot.log"
+        return "# no systemd-analyze here, check /var/log/boot.log"
     if body.startswith("coredumpctl"):
         return "ls -l /var/spool/abrt/ 2>/dev/null   # crash reports from abrt"
     return seg
@@ -258,15 +263,15 @@ def _openrc(seg):
     """systemd -> OpenRC (Alpine, Gentoo)."""
     sudo = "sudo " if re.match(r"\s*sudo\s", seg) else ""
     body = re.sub(r"^\s*sudo\s+", "", seg)
-    m = re.match(r"systemctl\s+enable\s+--now\s+([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+enable\s+--now\s+([\w@.{}<>-]+)", body)
     if m:
         n = m.group(1).replace(".service", "")
         return "%src-update add %s && %src-service %s start" % (sudo, n, sudo, n)
-    m = re.match(r"systemctl\s+(enable|disable)\s+([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+(enable|disable)\s+([\w@.{}<>-]+)", body)
     if m:
         return "%src-update %s %s" % (sudo, "add" if m.group(1) == "enable" else "del",
                                       m.group(2).replace(".service", ""))
-    m = re.match(r"systemctl\s+(start|stop|restart|reload|status)\s+(?:-\S+\s+)*([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+(start|stop|restart|reload|status)\s+(?:-\S+\s+)*([\w@.{}<>-]+)", body)
     if m:
         return "%src-service %s %s" % (sudo, m.group(2).replace(".service", ""), m.group(1))
     if re.match(r"systemctl\s+(--failed|list-units)", body):
@@ -282,10 +287,10 @@ def _runit(seg):
     """systemd -> runit (Void)."""
     sudo = "sudo " if re.match(r"\s*sudo\s", seg) else ""
     body = re.sub(r"^\s*sudo\s+", "", seg)
-    m = re.match(r"systemctl\s+enable\s+(?:--now\s+)?([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+enable\s+(?:--now\s+)?([\w@.{}<>-]+)", body)
     if m:
         return "%sln -s /etc/sv/%s /var/service/" % (sudo, m.group(1).replace(".service", ""))
-    m = re.match(r"systemctl\s+(start|stop|restart|status)\s+(?:-\S+\s+)*([\w@.-]+)", body)
+    m = re.match(r"systemctl\s+(start|stop|restart|status)\s+(?:-\S+\s+)*([\w@.{}<>-]+)", body)
     if m:
         verb = {"start": "up", "stop": "down", "restart": "restart", "status": "status"}[m.group(1)]
         return "%ssv %s %s" % (sudo, verb, m.group(2).replace(".service", ""))
@@ -334,16 +339,16 @@ def _rhel_repos(line, system):
     if "epel-release" in line:
         if system.id == "fedora":
             return re.sub(r"sudo\s+(dnf|yum)\s+install\s+epel-release[^&;]*",
-                          "# Fedora does not need EPEL; its own repos already have these packages", line)
+                          "# Fedora does not need EPEL, its own repos already have these packages", line)
         if system.id == "amzn" and major >= 2023:
             return re.sub(r"sudo\s+(dnf|yum)\s+install\s+epel-release[^&;]*",
-                          "# Amazon Linux 2023 has no EPEL; check 'dnf search' in Amazon's repos", line)
+                          "# Amazon Linux 2023 has no EPEL, check 'dnf search' in Amazon's repos", line)
         if system.id == "amzn":
             return re.sub(r"sudo\s+(dnf|yum)\s+install\s+epel-release",
                           "sudo amazon-linux-extras install epel", line)
         if is_rhel and 0 < major <= 6:
             return re.sub(r"sudo\s+(dnf|yum)\s+install\s+epel-release",
-                          "# EPEL 6 is archived (archives.fedoraproject.org/pub/archive/epel/6); "
+                          "# EPEL 6 is archived (archives.fedoraproject.org/pub/archive/epel/6), "
                           "upgrading the system is the real fix", line)
         if is_rhel and major >= 7:
             url = "https://dl.fedoraproject.org/pub/epel/epel-release-latest-%d.noarch.rpm" % major
@@ -363,6 +368,37 @@ def _rhel_repos(line, system):
             line = line.replace("crb", "powertools")
         elif 0 < major <= 7:
             line = crb.sub("# not needed on version %d" % major, line)
+    return line
+
+
+def _old_rhel(line, system):
+    """Flags that older Red Hat tools do not have (checked on CentOS 6 and 7)."""
+    major = system.major or 0
+    if system.id in ("fedora",) or major == 0:
+        return line
+    if major <= 7:
+        line = re.sub(r"(?:sudo\s+)?findmnt\s+--verify\s*&&\s*", "", line)
+        line = re.sub(r"findmnt\s+--verify", "mount -fav", line)
+        line = re.sub(r"\bip\s+-br\s+(?:addr|a)\b", "ip addr", line)
+    if major <= 6:
+        line = line.replace(" status=progress", "")
+        line = re.sub(r"\bdmesg\s+-T\b", "dmesg", line)
+        line = re.sub(r"\bswapon\s+--show\b", "swapon -s", line)
+        line = re.sub(r"\byum\s+autoremove\b",
+                      "package-cleanup --leaves   # from yum-utils: review the list, then yum remove what you do not need",
+                      line)
+        line = line.replace("ssh-keygen -t ed25519", "ssh-keygen -t rsa -b 4096").replace("id_ed25519", "id_rsa")
+        # NetworkManager on 6 is too old for 'nmcli con mod'; settings live in ifcfg files.
+        if re.search(r"\bnmcli\s+(?:con|connection)\s+(?:mod|modify|up|down)", line) or "nmtui" in line:
+            line = ("# edit /etc/sysconfig/network-scripts/ifcfg-eth0 (IPADDR=, PREFIX=, GATEWAY=, "
+                    "DNS1=, DNS2=, BOOTPROTO=none), then: sudo service network restart")
+    if system.id not in ("fedora",):
+        # Red Hat and its rebuilds do not run systemd-resolved by default.
+        line = re.sub(r"resolvectl\s+status[^;&|]*(?:\|\s*grep[^;&|]*)?", "nmcli dev show | grep -i dns", line)
+        line = re.sub(r"resolvectl\s+query\s+(\S+)", r"getent hosts \1", line)
+        line = re.sub(r"(?:sudo\s+)?resolvectl\s+flush-caches", "# no DNS cache service by default (nscd/dnsmasq only if installed)", line)
+        line = line.replace("systemctl restart systemd-resolved NetworkManager", "systemctl restart NetworkManager")
+        line = line.replace("systemctl restart systemd-resolved", "systemctl restart NetworkManager")
     return line
 
 
@@ -421,6 +457,39 @@ def translate_packages(line, family):
     return line
 
 
+# Packages that Red Hat and its rebuilds do not ship; they come from EPEL.
+EPEL_PACKAGES = set("""
+htop btop ncdu fail2ban neofetch fastfetch nload iftop iperf iperf3 p7zip p7zip-plugins
+ShellCheck shellcheck lnav glances ranger sl cowsay figlet tldr bat ripgrep fd-find duf
+mosh nethogs bmon vnstat ntfs-3g exfatprogs dkms certbot python3-certbot-nginx
+python3-certbot-apache moreutils pwgen unrar cabextract axel aria2 hping3 lynis
+""".split())
+
+
+def epel_hint(line, system):
+    """If a yum/dnf install line asks for a package that lives in EPEL, say so."""
+    if system is None or system.family != "rhel" or system.id in ("fedora",):
+        return None
+    m = re.search(r"\b(?:yum|dnf)\s+install\s+([^;&|#]+)", line)
+    if not m:
+        return None
+    names = [n for n in re.split(r"\s+", m.group(1)) if n and not n.startswith("-")]
+    needs = []
+    for n in names:
+        if n in EPEL_PACKAGES and n not in needs:
+            needs.append(n)
+    if not needs:
+        return None
+    if system.id == "amzn" and (system.major or 0) >= 2023:
+        return "%s is not in Amazon Linux 2023's repositories (no EPEL there)." % ", ".join(needs)
+    if system.id == "amzn":
+        return "%s comes from EPEL: run 'sudo amazon-linux-extras install epel' first." % ", ".join(needs)
+    if 0 < (system.major or 0) <= 6:
+        return "%s comes from EPEL, and EPEL 6 is archived; it may no longer be available." % ", ".join(needs)
+    return ("%s comes from EPEL, which is not enabled by default. Enable it first: ldoc recipe enable-epel"
+            % ", ".join(needs))
+
+
 def adapt(line, system):
     """Change one command line so it works on this system."""
     if system is None or not line:
@@ -429,6 +498,8 @@ def adapt(line, system):
         line = _rhel_repos(line, system)
         if system.pm == "yum":
             line = _yum(line, system)
+        line = _old_rhel(line, system)
+        line = _comments_last(line)
     if system.init in ("sysv", "openrc", "runit") or system.firewall == "iptables":
         out = []
         for seg in _segments(line):
@@ -457,7 +528,32 @@ def adapt(line, system):
         while cleaned and SEP.match(cleaned[-1]):
             cleaned.pop()
         line = "".join(cleaned) or "# not needed on this system"
-    return line
+    return _comments_last(line)
+
+
+def _comments_last(line):
+    """A '# note' that ended up in the middle of a chain would hide the rest; move it to the end.
+
+    Notes written by this module never contain ';' or '&&', so splitting is safe.
+    """
+    parts = _segments(line)
+    notes = [p.strip().lstrip("#").strip() for p in parts if p.strip().startswith("#")]
+    if not notes:
+        return line
+    kept = []
+    for p in parts:
+        if p.strip().startswith("#") or not p.strip():
+            continue
+        if SEP.match(p):
+            if kept and not SEP.match(kept[-1]):
+                kept.append(p)
+        else:
+            kept.append(p)
+    while kept and SEP.match(kept[-1]):
+        kept.pop()
+    if not kept:
+        return line
+    return "".join(kept) + "   # " + ", ".join(notes)
 
 
 def pick_command(cmd, system, all_distros=False):

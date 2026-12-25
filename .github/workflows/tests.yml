@@ -1,0 +1,32 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python3:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.8", "3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      - run: sh tools/build.sh && ./dist/ldoc --no-color check
+
+  old-red-hat:
+    # Red Hat / CentOS 6 and 7 only have Python 2.6 / 2.7 built in.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: ["centos:6", "centos:7"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD:/repo:ro" ${{ matrix.image }} python /repo/tests/py2_check.py

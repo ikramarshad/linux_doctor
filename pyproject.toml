@@ -5,10 +5,25 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "linux-doctor"
 dynamic = ["version"]
-description = "An offline Linux helper: explains errors, commands and common tasks. No AI model or internet needed."
+description = "An offline Linux expert for the terminal: fixes errors, explains commands and answers questions for your distro. No AI model or internet needed."
 readme = "README.md"
 requires-python = ">=3.6"
 dependencies = []
+license = {text = "MIT"}
+authors = [{name = "ikramarshad"}]
+keywords = ["linux", "troubleshooting", "sysadmin", "offline", "cli", "red-hat", "centos", "ubuntu", "kali"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 2",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Systems Administration",
+]
+
+[project.urls]
+Homepage = "https://github.com/ikramarshad/linux_doctor"
+Issues = "https://github.com/ikramarshad/linux_doctor/issues"
 
 [project.scripts]
 ldoc = "linuxdoctor.cli:run"

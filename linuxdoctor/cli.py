@@ -27,7 +27,7 @@ import textwrap
 
 from . import __version__, danger, health
 from .knowledge import Knowledge, fill
-from .system import FAMILY_NAMES, pick_command
+from .system import FAMILY_NAMES, epel_hint, pick_command
 
 PY2 = sys.version_info[0] == 2
 if PY2:
@@ -108,6 +108,9 @@ class Doctor(object):
             for ln in line.split("\n"):
                 self.p(indent + prefix + self.s.cmd("$ " + ln))
                 prefix = " " * len(label + ": ") if label else ""
+            hint = epel_hint(line, system) if not self.all_distros else None
+            if hint:
+                self.p(indent + self.s.warn("  Note: ") + hint)
             for lvl, msg in danger.check(line):
                 mark = self.s.bad("  DANGER: ") if lvl == "stop" else self.s.warn("  Careful: ")
                 pad = len(indent) + (10 if lvl == "stop" else 11)
@@ -117,7 +120,18 @@ class Doctor(object):
                     self.p(" " * pad + ln)
 
     def show_steps(self, steps, groups=()):
-        for n, step in enumerate(steps, start=1):
+        # On some systems two steps become the same command after adapting; show it once.
+        system = self.system if self.system.family else None
+        shown, kept = set(), []
+        for step in steps:
+            key = tuple(fill(l, groups) for _, l in pick_command(step.get("cmd"), system, self.all_distros))
+            if key and key in shown:
+                continue
+            if key and all(k == "# not needed on this system" for k in key):
+                continue
+            shown.add(key)
+            kept.append(step)
+        for n, step in enumerate(kept, start=1):
             text = fill(step["do"], groups)
             lines = textwrap.wrap(text, WIDTH - 5) or [""]
             self.p("  %s %s" % (self.s.head("%d." % n), lines[0]))
@@ -229,7 +243,11 @@ class Doctor(object):
         warnings = danger.check(line)
         for lvl, msg in warnings:
             mark = self.s.bad("DANGER: ") if lvl == "stop" else self.s.warn("Careful: ")
-            self.p("  " + mark + msg)
+            pad = 2 + (8 if lvl == "stop" else 9)
+            lines = textwrap.wrap(msg, max(WIDTH - pad, 30)) or [""]
+            self.p("  " + mark + lines[0])
+            for ln in lines[1:]:
+                self.p(" " * pad + ln)
         if not warnings:
             self.p(self.s.ok("  No known danger in this command."))
         return True

@@ -1054,7 +1054,7 @@
    },
    {
     "do": "Add a swap file (4 GB) as a safety net:",
-    "cmd": "sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
+    "cmd": "sudo dd if=/dev/zero of=/swapfile bs=1M count=4096 && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
    },
    {
     "do": "Keep the swap after reboot:",

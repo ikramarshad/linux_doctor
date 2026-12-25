@@ -26,7 +26,7 @@
    },
    {
     "do": "Find the biggest folders on that disk (change / to the full mount point):",
-    "cmd": "sudo du -xh / -d 2 2>/dev/null | sort -h | tail -20"
+    "cmd": "sudo du -xh / --max-depth=2 2>/dev/null | sort -h | tail -20"
    },
    {
     "do": "Clean the package cache and unused packages:",
@@ -260,7 +260,7 @@
    },
    {
     "do": "Add a 4 GB swap file as a cushion:",
-    "cmd": "sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
+    "cmd": "sudo dd if=/dev/zero of=/swapfile bs=1M count=4096 && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
    },
    {
     "do": "Keep it after reboot:",
@@ -511,11 +511,16 @@
     "cmd": "nmcli con up 'CONNECTION'"
    },
    {
-    "do": "Ubuntu Server without NetworkManager uses netplan: edit /etc/netplan/*.yaml then:",
-    "cmd": "sudo netplan try"
+    "do": "Check the new address. (Ubuntu Server without NetworkManager uses netplan instead: edit /etc/netplan/*.yaml, then run the command shown.)",
+    "cmd": {
+     "debian": "ip addr; sudo netplan try   # netplan only on Ubuntu Server",
+     "rhel": "ip addr",
+     "arch": "ip addr",
+     "suse": "ip addr"
+    }
    }
   ],
-  "warn": "On a remote server, a wrong address cuts your connection. 'netplan try' rolls back automatically if you lose access.",
+  "warn": "On a remote server, a wrong address cuts your connection. Have console access ready (on Ubuntu Server, 'netplan try' rolls back by itself).",
   "see": [
    "nmcli",
    "ip"

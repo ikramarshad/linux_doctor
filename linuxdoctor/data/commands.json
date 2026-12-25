@@ -1473,7 +1473,7 @@
     "sizes of everything here, smallest to biggest"
    ],
    [
-    "sudo du -xh / -d 2 2>/dev/null | sort -h | tail -20",
+    "sudo du -xh / --max-depth=2 2>/dev/null | sort -h | tail -20",
     "biggest folders on the system disk"
    ],
    [
