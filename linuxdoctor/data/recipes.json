@@ -1731,5 +1731,320 @@
    "sensors",
    "top"
   ]
+ },
+ {
+  "id": "centos-eol-repos",
+  "title": "Fix yum on old CentOS (end of life)",
+  "questions": [
+   "centos 7 yum not working",
+   "centos mirrorlist error",
+   "centos 8 repos not working",
+   "centos end of life yum",
+   "fix centos repositories"
+  ],
+  "keywords": [
+   "centos",
+   "yum",
+   "repo",
+   "vault",
+   "eol"
+  ],
+  "steps": [
+   {
+    "do": "Back up the repo files:",
+    "cmd": "sudo cp -r /etc/yum.repos.d /root/yum.repos.d.bak"
+   },
+   {
+    "do": "Point the repos to the archive:",
+    "cmd": "sudo sed -i -e 's/^mirrorlist/#mirrorlist/' -e 's|^#\\?baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|' /etc/yum.repos.d/CentOS-*.repo"
+   },
+   {
+    "do": "Rebuild the cache:",
+    "cmd": "sudo yum clean all && sudo yum makecache"
+   },
+   {
+    "do": "Then plan a move to Rocky Linux or AlmaLinux (see 'ldoc recipe migrate-centos')."
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "migrate-centos",
+  "title": "Move from CentOS to Rocky Linux or AlmaLinux",
+  "questions": [
+   "convert centos to rocky",
+   "migrate centos to almalinux",
+   "replace centos",
+   "centos 8 to rocky linux"
+  ],
+  "keywords": [
+   "centos",
+   "rocky",
+   "alma",
+   "migrate",
+   "convert"
+  ],
+  "warn": "Take a full backup or VM snapshot first. Test on a copy before doing it on a production server.",
+  "steps": [
+   {
+    "do": "CentOS 8 to Rocky Linux 8 (in place):",
+    "cmd": "curl -O https://raw.githubusercontent.com/rocky-linux/rocky-tools/main/migrate2rocky/migrate2rocky.sh && less migrate2rocky.sh && sudo bash migrate2rocky.sh -r"
+   },
+   {
+    "do": "Or CentOS 8 to AlmaLinux 8:",
+    "cmd": "curl -O https://raw.githubusercontent.com/AlmaLinux/almalinux-deploy/master/almalinux-deploy.sh && less almalinux-deploy.sh && sudo bash almalinux-deploy.sh"
+   },
+   {
+    "do": "CentOS 7: first fix yum (ldoc recipe centos-eol-repos), then use the ELevate project (leapp) to go 7 to 8, then convert or upgrade further. A fresh install of Rocky/Alma 9 or 10 is often simpler."
+   },
+   {
+    "do": "Reboot and check:",
+    "cmd": "cat /etc/os-release"
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "upgrade-rhel",
+  "title": "Upgrade Red Hat to the next major version (leapp)",
+  "questions": [
+   "upgrade rhel 8 to 9",
+   "upgrade rhel 7 to 8",
+   "rhel 9 to 10 upgrade",
+   "in place upgrade red hat",
+   "upgrade rocky 8 to 9",
+   "upgrade almalinux 8 to 9"
+  ],
+  "keywords": [
+   "upgrade",
+   "rhel",
+   "leapp",
+   "red hat",
+   "major"
+  ],
+  "warn": "Back up or snapshot first. Upgrades go one version at a time (7 to 8, 8 to 9, 9 to 10).",
+  "steps": [
+   {
+    "do": "Fully update the current version and reboot:",
+    "cmd": "sudo dnf upgrade && sudo reboot"
+   },
+   {
+    "do": "Install leapp (Red Hat itself):",
+    "cmd": "sudo dnf install leapp-upgrade"
+   },
+   {
+    "do": "Rocky/Alma/Oracle use the ELevate project instead: install its release package for your version from almalinux.org/elevate, then 'sudo dnf install leapp-upgrade leapp-data-rocky' (or -almalinux)."
+   },
+   {
+    "do": "Check for problems (read /var/log/leapp/leapp-report.txt):",
+    "cmd": "sudo leapp preupgrade"
+   },
+   {
+    "do": "When there are no inhibitors, run the upgrade and reboot:",
+    "cmd": "sudo leapp upgrade && sudo reboot"
+   },
+   {
+    "do": "Confirm the new version:",
+    "cmd": "cat /etc/redhat-release"
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "enable-epel",
+  "title": "Enable EPEL (extra packages for Red Hat family)",
+  "questions": [
+   "enable epel",
+   "install epel",
+   "epel repository",
+   "extra packages rhel",
+   "htop not available on rocky"
+  ],
+  "keywords": [
+   "epel",
+   "repo",
+   "extra",
+   "rhel",
+   "rocky",
+   "alma",
+   "centos"
+  ],
+  "steps": [
+   {
+    "do": "Install the EPEL release package (the right one for your version is chosen):",
+    "cmd": {
+     "rhel": "sudo dnf install epel-release",
+     "debian": "# EPEL is only for the Red Hat family; Debian/Ubuntu already have big repositories",
+     "arch": "# not needed on Arch",
+     "suse": "# not needed on openSUSE"
+    }
+   },
+   {
+    "do": "Enable the companion repository (CRB / PowerTools / CodeReady Builder):",
+    "cmd": {
+     "rhel": "sudo dnf config-manager --set-enabled crb"
+    }
+   },
+   {
+    "do": "Check:",
+    "cmd": {
+     "rhel": "dnf repolist"
+    }
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "rhel-register",
+  "title": "Register Red Hat Enterprise Linux to get updates",
+  "questions": [
+   "register rhel",
+   "red hat subscription",
+   "rhel not registered",
+   "subscription-manager register",
+   "activate red hat"
+  ],
+  "keywords": [
+   "rhel",
+   "red hat",
+   "subscription",
+   "register"
+  ],
+  "steps": [
+   {
+    "do": "Register with your Red Hat account (a free developer account covers 16 machines):",
+    "cmd": "sudo subscription-manager register --username YOUR_RH_USER"
+   },
+   {
+    "do": "Check status:",
+    "cmd": "sudo subscription-manager status"
+   },
+   {
+    "do": "Update:",
+    "cmd": "sudo dnf upgrade"
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "kali-keyring",
+  "title": "Fix Kali signature / missing key errors",
+  "questions": [
+   "kali apt update key error",
+   "kali missing key",
+   "kali repository not signed",
+   "kali gpg error"
+  ],
+  "keywords": [
+   "kali",
+   "key",
+   "gpg",
+   "signature"
+  ],
+  "steps": [
+   {
+    "do": "Get the current Kali keyring:",
+    "cmd": "sudo wget https://archive.kali.org/archive-keyring.gpg -O /usr/share/keyrings/kali-archive-keyring.gpg"
+   },
+   {
+    "do": "Check the repo line is the official one:",
+    "cmd": "cat /etc/apt/sources.list"
+   },
+   {
+    "do": "Update:",
+    "cmd": "sudo apt update && sudo apt full-upgrade"
+   }
+  ],
+  "see": [
+   "apt"
+  ]
+ },
+ {
+  "id": "kali-tools",
+  "title": "Update Kali and install tool groups",
+  "questions": [
+   "update kali linux",
+   "install kali tools",
+   "kali metapackages",
+   "kali full upgrade",
+   "install all kali tools"
+  ],
+  "keywords": [
+   "kali",
+   "tools",
+   "update",
+   "metapackage"
+  ],
+  "steps": [
+   {
+    "do": "Update Kali (always full-upgrade):",
+    "cmd": "sudo apt update && sudo apt full-upgrade -y"
+   },
+   {
+    "do": "See the tool groups:",
+    "cmd": "apt-cache search kali-tools | sort"
+   },
+   {
+    "do": "Install the default set, or everything (very large):",
+    "cmd": "sudo apt install kali-linux-default   # or: kali-linux-everything"
+   },
+   {
+    "do": "Install one group, e.g. wireless or web:",
+    "cmd": "sudo apt install kali-tools-wireless kali-tools-web"
+   }
+  ],
+  "warn": "Do not add Ubuntu PPAs or Debian stable sources to Kali; they break it.",
+  "see": [
+   "apt"
+  ]
+ },
+ {
+  "id": "which-distro",
+  "title": "Which Linux and version is this?",
+  "questions": [
+   "which distro am i using",
+   "what version of red hat",
+   "which centos version",
+   "what os is this",
+   "check rhel version",
+   "kali version"
+  ],
+  "keywords": [
+   "distro",
+   "version",
+   "os",
+   "release"
+  ],
+  "steps": [
+   {
+    "do": "Linux Doctor's own summary, with tips for this system:",
+    "cmd": "ldoc distro"
+   },
+   {
+    "do": "Name and version (all modern systems):",
+    "cmd": "cat /etc/os-release"
+   },
+   {
+    "do": "Red Hat family, including very old versions:",
+    "cmd": "cat /etc/redhat-release"
+   },
+   {
+    "do": "Kernel version:",
+    "cmd": "uname -r"
+   }
+  ],
+  "see": [
+   "uname"
+  ]
  }
 ]

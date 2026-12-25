@@ -21,11 +21,30 @@ How to fix it
 
 | Part | Count | Examples |
 |---|---|---|
-| Error fixes | 83 | command not found, permission denied, dpkg lock, unmet dependencies, NO_PUBKEY, dnf metadata, pacman keyring, no space left, read-only file system, segfault, OOM killed, missing shared library, bad interpreter (^M), systemd service failed, port in use, connection refused / timed out, DNS, SSL certificates, ssh publickey / host key changed, git push / auth / conflicts, pip externally-managed, docker.sock, SELinux denials, GRUB rescue, emergency mode, kernel panic, disk I/O errors, MySQL / PostgreSQL logins ... |
+| Error fixes | 91 | command not found, permission denied, dpkg lock, unmet dependencies, NO_PUBKEY, dnf metadata, pacman keyring, no space left, read-only file system, segfault, OOM killed, missing shared library, bad interpreter (^M), systemd service failed, port in use, connection refused / timed out, DNS, SSL certificates, ssh publickey / host key changed, git push / auth / conflicts, pip externally-managed, docker.sock, SELinux denials, GRUB rescue, emergency mode, kernel panic, disk I/O errors, MySQL / PostgreSQL logins, CentOS end-of-life repos, Red Hat registration, leapp upgrade blockers, Kali keyring, Alpine apk ... |
 | Commands | 155 (plus 110 other names that point to them) | files, text, permissions, users, processes, services, logs, disks, memory, network, ssh, archives, packages for every distro, firewall, SELinux, docker ... |
-| Task recipes | 42 | free disk space, find big files, slow computer, RAM full, kill a frozen program, what uses a port, open a firewall port, no internet, Wi-Fi from the terminal, static IP, DNS, install / uninstall / update, services, run at boot, cron jobs, users, forgotten password, ssh keys, secure ssh, backups, archives, USB drives, bootable USB, disk health, logs, time zone, boot problems, temperature ... |
+| Task recipes | 50 | free disk space, find big files, slow computer, RAM full, kill a frozen program, what uses a port, open a firewall port, no internet, Wi-Fi from the terminal, static IP, DNS, install / uninstall / update, services, run at boot, cron jobs, users, forgotten password, ssh keys, secure ssh, backups, archives, USB drives, bootable USB, disk health, logs, time zone, boot problems, temperature, EPEL, Red Hat upgrades (leapp), CentOS to Rocky/Alma, Kali tools ... |
 
-Commands are shown for **your** distro. Linux Doctor reads `/etc/os-release` and picks the right package manager and firewall commands for Debian/Ubuntu/Mint, Red Hat/Fedora/Rocky/Alma, Arch/Manjaro or openSUSE. Use `--all-distros` to see every version.
+| Distros | 27 | see below |
+
+## Every distro, every Red Hat version
+
+Linux Doctor finds out which Linux it runs on (from `/etc/os-release`, or `/etc/redhat-release` on old Red Hat / CentOS 6) and changes every command to fit that system and its version:
+
+| System | What changes |
+|---|---|
+| Red Hat Enterprise Linux 6, CentOS 6 | `yum`; no systemd, so `service` + `chkconfig`; logs in `/var/log/messages`; firewall with `iptables` + `service iptables save`; time zone and hostname the old way |
+| Red Hat 7, CentOS 7, Oracle Linux 7, Amazon Linux 2 | `yum` instead of `dnf`, `yum-config-manager`; systemd and firewalld |
+| Red Hat 8, 9, 10 | `dnf`; EPEL from the Fedora URL and CodeReady Builder through `subscription-manager` |
+| Rocky, AlmaLinux, Oracle 8 / 9 / 10, CentOS Stream | `dnf`; `epel-release`; `powertools` on 8, `crb` on 9 and 10 |
+| Fedora, Amazon Linux 2023 | `dnf`; no EPEL needed (or available) |
+| Ubuntu, Debian, Kali, Parrot, Mint, Pop!_OS, Zorin, elementary, Raspberry Pi OS | `apt`, ufw / nftables |
+| Arch, Manjaro, EndeavourOS | `pacman` |
+| openSUSE Leap / Tumbleweed, SLES | `zypper`, firewalld |
+| Alpine | `apk`, OpenRC (`rc-service`, `rc-update`) |
+| Gentoo, Void, NixOS | `emerge` / `xbps` + runit / `configuration.nix` |
+
+`ldoc distro` shows what it found, the support status (for example "End of life June 30, 2024" on CentOS 7) and tips for that exact version. `ldoc distro kali` or `ldoc distro rhel6` shows the same for any other system, and `--distro rhel6` answers any question as if you were on that system. `--all-distros` shows the commands for every family.
 
 Some everyday Roman Urdu words are understood too, for example `ldoc "disk bhar gaya"` or `ldoc "internet nahi chal raha"`.
 
@@ -39,11 +58,13 @@ make 2>&1 | ldoc                      # send a command's output straight to the 
 ldoc tar                              # explain a command (also: ldoc cmd tar)
 ldoc explain "tar -xzvf site.tar.gz"  # explain every part of a command line, with danger check
 ldoc check                            # quick read-only health check of this machine
-ldoc list commands|recipes|errors     # see everything it knows
+ldoc distro                           # this system: version, support status, tips
+ldoc distro centos7                   # the same for any distro and version
+ldoc list commands|recipes|errors|distros
 ldoc recipe disk-full                 # open one recipe by name
 ```
 
-Options: `--all-distros`, `--distro debian|rhel|arch|suse`, `--no-color`.
+Options: `--distro NAME` (e.g. `rhel6`, `centos7`, `rocky9`, `kali`, `ubuntu22.04`, `alpine`), `--all-distros`, `--no-color`.
 
 ### Danger warnings
 
@@ -55,7 +76,7 @@ Every command Linux Doctor shows, and every line you give to `ldoc explain`, is 
 
 ## Install
 
-It needs only `python3` (3.6 or newer), which is already on Ubuntu, Debian, Fedora, Red Hat, Rocky, Alma, Mint and openSUSE.
+It needs only Python, which is already installed on normal Ubuntu, Debian, Kali, Fedora, Red Hat, Rocky, Alma, Mint and openSUSE systems. It runs on Python 3, and also on the old Python 2.6 / 2.7 built into Red Hat and CentOS 6 and 7, so nothing extra has to be installed there. Very small container images (Docker `ubuntu`, `debian`, `fedora`, `alpine`) ship without Python; install `python3` in those first.
 
 ```sh
 git clone https://github.com/ikramarshad/linux_doctor.git
@@ -67,7 +88,7 @@ sudo ./install.sh --system   # puts 'ldoc' in /usr/local/bin
 
 To try it without installing, run `./ldoc` from the folder. To remove it: `./install.sh --uninstall`.
 
-`tools/build.sh` makes `dist/ldoc`, a single 84 KB file with all the knowledge inside. You can copy that one file to any machine (even one with no internet) and run it.
+`tools/build.sh` makes `dist/ldoc`, a single 100 KB file with all the knowledge inside. You can copy that one file to any machine (even one with no internet) and run it; it picks `python3`, Red Hat 8's `platform-python` or `python2` by itself.
 
 ## How it works
 
@@ -83,6 +104,7 @@ The knowledge lives in `linuxdoctor/data/`:
 
 - `errors.json`: `id`, `title`, `patterns` (regex, case-insensitive; groups become `{1}`, `{2}` in the text), `keywords`, `cause`, `steps`, optional `note`, `see`, `generic`.
 - `recipes.json`: `id`, `title`, `questions` (example phrasings), `keywords`, optional `intro` / `warn`, `steps`, `see`.
+- `distros.json`: `id`, `name`, `family`, `aliases`, `about`, and per version (or `default`): `pm`, `init`, `firewall`, `status`, `tips`.
 - `commands.json`: `name`, `category`, `summary`, `usage`, `options`, `examples`, optional `about`, `subcommands`, `danger`, `install`, `aliases`, `keywords`, `see`.
 
 A step is `{"do": "text", "cmd": "command"}`. `cmd` can also be one command per distro: `{"debian": "...", "rhel": "...", "arch": "...", "suse": "..."}`.
@@ -93,4 +115,6 @@ After a change, run the tests:
 python3 -m unittest discover -s tests
 ```
 
-They check that 56 real error messages and 33 questions land on the right answer, that every "see also" points to a real command, and that the danger checker flags risky lines and leaves safe ones alone.
+They check that 64 real error messages and 41 questions land on the right answer, that 10 kinds of system are detected correctly (including CentOS 6 without os-release), that commands are adapted correctly for Red Hat 6/7/9/10, Rocky, Alma and Alpine, that every "see also" points to a real command, and that the danger checker flags risky lines and leaves safe ones alone.
+
+Tested on real container images: CentOS 6 (Python 2.6), CentOS 7 and Oracle Linux 7 (Python 2.7), Amazon Linux 2, Rocky Linux 8 (platform-python 3.6) and 9, AlmaLinux 10, Ubuntu 24.04. Detection was also checked against the real `/etc/os-release` of Fedora, Debian 12, Kali and Alpine.

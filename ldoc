@@ -1,10 +1,11 @@
-#!/usr/bin/env python3
-"""Run Linux Doctor straight from the source folder: ./ldoc"""
-import os
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-
-from linuxdoctor.cli import run  # noqa: E402
-
-sys.exit(run())
+#!/bin/sh
+# Run Linux Doctor straight from the source folder: ./ldoc
+# Works with python3, or the python2 built into Red Hat / CentOS 6 and 7.
+here=$(cd "$(dirname "$0")" && pwd)
+for py in python3 /usr/libexec/platform-python python2 python; do
+    if command -v "$py" >/dev/null 2>&1; then
+        PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m linuxdoctor "$@"
+    fi
+done
+echo "Linux Doctor needs Python (python3, or python2 on old systems)." >&2
+exit 1

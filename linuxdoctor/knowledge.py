@@ -8,10 +8,10 @@ questions), both run locally on the bundled JSON files.
 
 import json
 import math
-import os
 import pkgutil
 import re
-from collections import Counter
+
+from .system import Distros
 
 # Words that carry no meaning for matching.
 STOP_WORDS = set("""
@@ -69,15 +69,6 @@ SYNONYMS = {
     "garam": "temperature",
 }
 
-FAMILIES = ("debian", "rhel", "arch", "suse")
-FAMILY_NAMES = {
-    "debian": "Debian / Ubuntu / Mint",
-    "rhel": "Red Hat / Fedora / Rocky / Alma",
-    "arch": "Arch / Manjaro",
-    "suse": "openSUSE",
-}
-
-
 def load_json(name):
     # pkgutil also works when Linux Doctor runs as a single zipped file (ldoc.pyz).
     raw = pkgutil.get_data("linuxdoctor", "data/" + name)
@@ -106,62 +97,48 @@ def tokens(text):
     return out
 
 
-def detect_family(os_release="/etc/os-release"):
-    """Return debian, rhel, arch, suse or None, read from /etc/os-release."""
-    try:
-        with open(os_release, encoding="utf-8") as fh:
-            text = fh.read().lower()
-    except OSError:
-        return None
-    ids = []
-    for line in text.splitlines():
-        if line.startswith("id=") or line.startswith("id_like="):
-            ids.extend(line.split("=", 1)[1].strip().strip('"').split())
-    for name in ids:
-        if name in ("debian", "ubuntu", "linuxmint", "pop", "raspbian", "kali", "elementary"):
-            return "debian"
-        if name in ("rhel", "fedora", "centos", "rocky", "almalinux", "ol", "amzn"):
-            return "rhel"
-        if name in ("arch", "manjaro", "endeavouros"):
-            return "arch"
-        if name in ("suse", "opensuse", "opensuse-leap", "opensuse-tumbleweed", "sles"):
-            return "suse"
-    return None
+def _count(words):
+    counts = {}
+    for w in words:
+        counts[w] = counts.get(w, 0) + 1
+    return counts
 
 
-class Index:
+class Index(object):
     """A small TF-IDF search over documents that are lists of words."""
 
     def __init__(self, docs):
-        self.docs = [Counter(d) for d in docs]
-        df = Counter()
+        self.docs = [_count(d) for d in docs]
+        df = {}
         for d in self.docs:
-            df.update(d.keys())
+            for w in d:
+                df[w] = df.get(w, 0) + 1
         n = len(self.docs) or 1
-        self.idf = {w: math.log(1 + n / c) for w, c in df.items()}
+        self.idf = dict((w, math.log(1 + float(n) / c)) for w, c in df.items())
         self.norms = [self._norm(d) for d in self.docs]
 
     def _norm(self, counts):
-        return math.sqrt(sum((c * self.idf.get(w, 0)) ** 2 for w, c in counts.items())) or 1.0
+        return math.sqrt(sum([(c * self.idf.get(w, 0)) ** 2 for w, c in counts.items()])) or 1.0
 
     def search(self, words):
-        q = Counter(words)
-        qn = math.sqrt(sum((c * self.idf.get(w, 0)) ** 2 for w, c in q.items())) or 1.0
+        q = _count(words)
+        qn = math.sqrt(sum([(c * self.idf.get(w, 0)) ** 2 for w, c in q.items()])) or 1.0
         scores = []
         for i, d in enumerate(self.docs):
-            dot = sum(c * d[w] * self.idf.get(w, 0) ** 2 for w, c in q.items() if w in d)
+            dot = sum([c * d[w] * self.idf.get(w, 0) ** 2 for w, c in q.items() if w in d])
             if dot:
                 scores.append((dot / (qn * self.norms[i]), i))
         scores.sort(reverse=True)
         return scores
 
 
-class Knowledge:
+class Knowledge(object):
     def __init__(self):
         self.errors = load_json("errors.json")
         self.commands = load_json("commands.json")
         self.recipes = load_json("recipes.json")
-        self.by_command = {c["name"]: c for c in self.commands}
+        self.distros = Distros(load_json("distros.json"))
+        self.by_command = dict((c["name"], c) for c in self.commands)
         for c in self.commands:
             for alias in c.get("aliases", []):
                 self.by_command.setdefault(alias, c)
@@ -229,24 +206,6 @@ class Knowledge:
                    "unmet", "broken", "panic", "exception", "could not", "couldn't")
         low = text.lower()
         return any(m in low for m in markers)
-
-
-def pick_command(cmd, family, all_distros=False):
-    """A step's command is either one string or one per distro family.
-
-    Returns a list of (label, command) pairs to show.
-    """
-    if cmd is None:
-        return []
-    if isinstance(cmd, str):
-        return [("", cmd)]
-    if all_distros or family is None:
-        return [(FAMILY_NAMES.get(k, k), v) for k, v in cmd.items()]
-    if family in cmd:
-        return [("", cmd[family])]
-    if "any" in cmd:
-        return [("", cmd["any"])]
-    return [(FAMILY_NAMES.get(k, k), v) for k, v in cmd.items()]
 
 
 def fill(text, groups):

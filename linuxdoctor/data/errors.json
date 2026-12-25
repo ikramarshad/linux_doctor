@@ -49,7 +49,8 @@
    "type",
    "apt",
    "dnf"
-  ]
+  ],
+  "generic": true
  },
  {
   "id": "permission-denied-file",
@@ -380,7 +381,8 @@
   "see": [
    "apt",
    "gpg"
-  ]
+  ],
+  "generic": true
  },
  {
   "id": "apt-release-file",
@@ -558,7 +560,8 @@
   ],
   "see": [
    "dnf"
-  ]
+  ],
+  "generic": true
  },
  {
   "id": "rpm-db-lock",
@@ -3222,5 +3225,296 @@
   "see": [
    "apt"
   ]
+ },
+ {
+  "id": "centos-eol-repos",
+  "title": "CentOS repositories are gone (end of life)",
+  "patterns": [
+   "mirrorlist\\.centos\\.org",
+   "Could not retrieve mirrorlist",
+   "Cannot find a valid baseurl for repo: (?:base|updates|extras|centos)",
+   "Failed to download metadata for repo '(?:appstream|baseos|AppStream|BaseOS|extras)'.*(?:mirrorlist|Cannot prepare internal mirrorlist)",
+   "Cannot prepare internal mirrorlist"
+  ],
+  "keywords": [
+   "centos",
+   "mirrorlist",
+   "vault",
+   "end of life",
+   "eol"
+  ],
+  "cause": "CentOS Linux 6, 7 and 8 have reached end of life, so their normal mirrors (mirror.centos.org / mirrorlist.centos.org) were switched off. yum/dnf cannot download anything until the repos point to the archive at vault.centos.org. The archive gets no new security fixes.",
+  "steps": [
+   {
+    "do": "Back up the repo files:",
+    "cmd": "sudo cp -r /etc/yum.repos.d /root/yum.repos.d.bak"
+   },
+   {
+    "do": "Point the repos to vault.centos.org:",
+    "cmd": "sudo sed -i -e 's/^mirrorlist/#mirrorlist/' -e 's|^#\\?baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|' /etc/yum.repos.d/CentOS-*.repo"
+   },
+   {
+    "do": "Clear the cache and test:",
+    "cmd": "sudo yum clean all && sudo yum makecache"
+   },
+   {
+    "do": "Plan the real fix: move to a supported system. CentOS 8 converts in place to Rocky Linux (migrate2rocky.sh) or AlmaLinux (almalinux-deploy.sh). CentOS 7 needs the ELevate/leapp upgrade or a fresh install of Rocky/Alma 9.",
+    "cmd": "cat /etc/centos-release"
+   }
+  ],
+  "note": "On CentOS 6 the vault serves only plain http; on some 6.x machines the old https libraries cannot talk to modern servers at all.",
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "rhel-not-registered",
+  "title": "Red Hat: this system is not registered",
+  "patterns": [
+   "not registered with an entitlement server",
+   "This system is not registered to Red Hat Subscription Management",
+   "This system is not registered with an entitlement",
+   "Unable to read consumer identity",
+   "There are no enabled repositories"
+  ],
+  "keywords": [
+   "red hat",
+   "subscription",
+   "register",
+   "entitlement"
+  ],
+  "cause": "Red Hat Enterprise Linux only gets packages after the machine is registered with a Red Hat account. A free Red Hat Developer subscription covers up to 16 machines.",
+  "steps": [
+   {
+    "do": "Register the machine (use your Red Hat login):",
+    "cmd": "sudo subscription-manager register --username YOUR_RH_USER"
+   },
+   {
+    "do": "Check it is attached and see the repos:",
+    "cmd": "sudo subscription-manager status; sudo subscription-manager repos --list-enabled"
+   },
+   {
+    "do": "Refresh and try again:",
+    "cmd": "sudo dnf clean all && sudo dnf makecache"
+   }
+  ],
+  "note": "No account? Create a free one at developers.redhat.com, or use Rocky Linux / AlmaLinux, which have the same packages without registration.",
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "kali-keyring",
+  "title": "Kali: archive signing key missing",
+  "patterns": [
+   "NO_PUBKEY ED444FF07D8D0BF6",
+   "Missing key 827C8569F2518CC677FECA1AED65462EC8D5E4C5",
+   "http\\.kali\\.org.*(?:not signed|NO_PUBKEY|invalid signature)",
+   "kali-rolling.*(?:NO_PUBKEY|EXPKEYSIG)"
+  ],
+  "keywords": [
+   "kali",
+   "keyring",
+   "signature"
+  ],
+  "cause": "Kali changed its repository signing key (in 2025). Systems installed before the change do not have the new key, so apt refuses to trust the Kali repository.",
+  "steps": [
+   {
+    "do": "Download the current Kali keyring:",
+    "cmd": "sudo wget https://archive.kali.org/archive-keyring.gpg -O /usr/share/keyrings/kali-archive-keyring.gpg"
+   },
+   {
+    "do": "Update again:",
+    "cmd": "sudo apt update && sudo apt full-upgrade"
+   }
+  ],
+  "see": [
+   "apt",
+   "gpg"
+  ]
+ },
+ {
+  "id": "systemctl-missing",
+  "title": "systemctl: command not found",
+  "patterns": [
+   "systemctl: command not found",
+   "systemctl: not found",
+   "sudo: systemctl: command not found"
+  ],
+  "keywords": [
+   "systemctl",
+   "systemd",
+   "service"
+  ],
+  "cause": "This system does not use systemd. Red Hat / CentOS 6, Alpine, Gentoo (OpenRC), Void (runit), WSL1 and most Docker containers manage services differently.",
+  "steps": [
+   {
+    "do": "See what this system uses:",
+    "cmd": "ps -p 1 -o comm=; ldoc distro"
+   },
+   {
+    "do": "Red Hat / CentOS 6 (SysV init):",
+    "cmd": "sudo service NAME start && sudo chkconfig NAME on"
+   },
+   {
+    "do": "Alpine / Gentoo (OpenRC):",
+    "cmd": "sudo rc-service NAME start && sudo rc-update add NAME"
+   },
+   {
+    "do": "Void (runit):",
+    "cmd": "sudo ln -s /etc/sv/NAME /var/service/"
+   },
+   {
+    "do": "In a Docker container, run the program directly in the foreground instead of as a service."
+   }
+  ],
+  "see": [
+   "service"
+  ]
+ },
+ {
+  "id": "python-not-found-rhel",
+  "title": "python: command not found (Red Hat 8 and newer)",
+  "patterns": [
+   "(?:bash: )?python: command not found",
+   "/usr/bin/python: No such file or directory",
+   "/usr/bin/env: .?python.?: No such file or directory"
+  ],
+  "keywords": [
+   "python",
+   "python3",
+   "rhel 8"
+  ],
+  "cause": "Red Hat 8+, Rocky, Alma, Fedora, Debian 11+ and Ubuntu 20.04+ have no plain 'python' command; only 'python3'. Old scripts that call 'python' fail.",
+  "steps": [
+   {
+    "do": "Run the script with python3:",
+    "cmd": "python3 script.py"
+   },
+   {
+    "do": "Or change the first line of the script to:",
+    "cmd": "#!/usr/bin/env python3"
+   },
+   {
+    "do": "Or make 'python' mean python3 for the whole system:",
+    "cmd": {
+     "rhel": "sudo alternatives --set python /usr/bin/python3",
+     "debian": "sudo apt install python-is-python3",
+     "arch": "# Arch's 'python' is already python3",
+     "suse": "sudo zypper install python3   # then use python3"
+    }
+   }
+  ],
+  "see": [
+   "python3"
+  ]
+ },
+ {
+  "id": "yum-repomd",
+  "title": "yum: Cannot retrieve repository metadata (repomd.xml)",
+  "patterns": [
+   "Cannot retrieve repository metadata \\(repomd\\.xml\\)",
+   "One of the configured repositories failed",
+   "repomd\\.xml.*\\[Errno 14\\]",
+   "\\[Errno 14\\] (?:HTTP Error 404|curl#\\d+)"
+  ],
+  "keywords": [
+   "yum",
+   "repomd",
+   "errno 14",
+   "repository"
+  ],
+  "cause": "yum (Red Hat / CentOS 6 and 7, Amazon Linux 2) could not download a repository's index. Usually the network/DNS is down, a proxy is needed, the repository moved (CentOS end of life) or a third-party repo is broken.",
+  "steps": [
+   {
+    "do": "Check the network and DNS:",
+    "cmd": "ping -c 2 8.8.8.8; getent hosts mirror.centos.org"
+   },
+   {
+    "do": "See which repository fails:",
+    "cmd": "yum repolist -v 2>&1 | grep -iE 'repo-id|baseurl|error'"
+   },
+   {
+    "do": "Skip a broken repository for now:",
+    "cmd": "sudo yum --disablerepo=REPO-ID install PACKAGE"
+   },
+   {
+    "do": "On CentOS, point repos to vault.centos.org (paste the error into ldoc for those steps)."
+   },
+   {
+    "do": "Clean the cache:",
+    "cmd": "sudo yum clean all && sudo yum makecache"
+   }
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "id": "apk-errors",
+  "title": "Alpine apk: unable to select packages",
+  "patterns": [
+   "ERROR: unable to select packages",
+   "(\\S+) \\(no such package\\)",
+   "apk: command not found",
+   "ERROR: .*: temporary error \\(try again later\\)"
+  ],
+  "keywords": [
+   "alpine",
+   "apk",
+   "package"
+  ],
+  "cause": "apk could not find the package. On Alpine the package list must be refreshed first, names are often different from Debian/Ubuntu, and some packages are only in the 'community' repository.",
+  "steps": [
+   {
+    "do": "Refresh the index:",
+    "cmd": "apk update"
+   },
+   {
+    "do": "Search for the right name:",
+    "cmd": "apk search -v {1}"
+   },
+   {
+    "do": "Enable the community repository if needed (uncomment it):",
+    "cmd": "cat /etc/apk/repositories"
+   },
+   {
+    "do": "In a Dockerfile use:",
+    "cmd": "apk add --no-cache PACKAGE"
+   }
+  ],
+  "see": []
+ },
+ {
+  "id": "leapp-inhibitor",
+  "title": "leapp upgrade blocked (inhibitor)",
+  "patterns": [
+   "Inhibitor",
+   "leapp.*inhibit",
+   "UPGRADE INHIBITED",
+   "Upgrade has been inhibited"
+  ],
+  "keywords": [
+   "leapp",
+   "upgrade",
+   "inhibitor",
+   "rhel"
+  ],
+  "cause": "Red Hat's in-place upgrade tool (leapp) found something that would break the upgrade, such as an unsupported driver, a setting it cannot convert or missing answers.",
+  "steps": [
+   {
+    "do": "Read the report; each inhibitor says how to fix it:",
+    "cmd": "sudo less /var/log/leapp/leapp-report.txt"
+   },
+   {
+    "do": "Some need a confirmed answer, e.g.:",
+    "cmd": "sudo leapp answer --section remove_pam_pkcs11_module_check.confirm=True"
+   },
+   {
+    "do": "Run the check again until no inhibitors remain:",
+    "cmd": "sudo leapp preupgrade"
+   }
+  ],
+  "see": []
  }
 ]

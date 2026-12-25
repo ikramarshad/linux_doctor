@@ -6,8 +6,8 @@
 set -eu
 cd "$(dirname "$0")"
 
-if ! command -v python3 >/dev/null 2>&1; then
-    echo "Linux Doctor needs python3, which almost every Linux has. Install it first:"
+if ! command -v python3 >/dev/null 2>&1 && ! command -v python2 >/dev/null 2>&1 && ! command -v python >/dev/null 2>&1 && [ ! -x /usr/libexec/platform-python ]; then
+    echo "Linux Doctor needs Python (python3, or python2 on old systems). Install it first:"
     echo "  Debian/Ubuntu: sudo apt install python3     Red Hat/Fedora: sudo dnf install python3"
     echo "  Arch: sudo pacman -S python                 openSUSE: sudo zypper install python3"
     exit 1

@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from linuxdoctor import danger  # noqa: E402
 from linuxdoctor.cli import Doctor, Style  # noqa: E402
-from linuxdoctor.knowledge import Knowledge, detect_family  # noqa: E402
+from linuxdoctor.knowledge import Knowledge  # noqa: E402
+from linuxdoctor.system import adapt, pick_command  # noqa: E402
 
 KB = Knowledge()
 
@@ -70,6 +71,14 @@ ERRORS = [
     ("bash: syntax error near unexpected token `fi'", "syntax-error-bash", []),
     ("fatal error: Python.h: No such file or directory", "make-not-found", []),
     ("Temporary failure resolving 'archive.ubuntu.com'", "apt-temp-resolve", ["archive.ubuntu.com"]),
+    ("Could not retrieve mirrorlist http://mirrorlist.centos.org/?release=7&arch=x86_64 error was 14: curl#6", "centos-eol-repos", []),
+    ("Error: Failed to download metadata for repo 'appstream': Cannot prepare internal mirrorlist: No URLs in mirrorlist", "centos-eol-repos", []),
+    ("This system is not registered with an entitlement server. You can use subscription-manager to register.", "rhel-not-registered", []),
+    ("W: GPG error: http://http.kali.org/kali kali-rolling InRelease: NO_PUBKEY ED444FF07D8D0BF6", "kali-keyring", []),
+    ("bash: systemctl: command not found", "systemctl-missing", []),
+    ("bash: python: command not found", "python-not-found-rhel", []),
+    ("ERROR: unable to select packages:\n  htop2 (no such package):", "apk-errors", []),
+    ("Error: Cannot retrieve repository metadata (repomd.xml) for repository: epel.", "yum-repomd", []),
 ]
 
 QUESTIONS = [
@@ -95,7 +104,8 @@ QUESTIONS = [
     ("mount usb drive", "mount-usb"),
     ("make bootable usb from iso", "bootable-usb"),
     ("is my ssd failing", "check-disk-health"),
-    ("which linux version am i using", "system-info"),
+    ("which linux version am i using", "which-distro"),
+    ("show hardware info", "system-info"),
     ("change timezone", "change-timezone"),
     ("set static ip", "static-ip"),
     ("what is my ip", "my-ip"),
@@ -106,6 +116,13 @@ QUESTIONS = [
     ("cpu temperature too hot", "cpu-temperature"),
     ("keep command running after ssh disconnect", "run-in-background"),
     ("linux not booting", "boot-problem"),
+    ("centos 7 yum not working", "centos-eol-repos"),
+    ("convert centos to rocky", "migrate-centos"),
+    ("upgrade rhel 8 to 9", "upgrade-rhel"),
+    ("enable epel", "enable-epel"),
+    ("register rhel", "rhel-register"),
+    ("install kali tools", "kali-tools"),
+    ("which red hat version am i using", "which-distro"),
 ]
 
 
@@ -131,7 +148,8 @@ class QuestionMatching(unittest.TestCase):
 
 class Data(unittest.TestCase):
     def test_sizes(self):
-        self.assertGreaterEqual(len(KB.errors), 80)
+        self.assertGreaterEqual(len(KB.errors), 90)
+        self.assertGreaterEqual(len(KB.distros.entries), 25)
         self.assertGreaterEqual(len(KB.commands), 150)
         self.assertGreaterEqual(len(KB.recipes), 40)
 
@@ -160,26 +178,98 @@ class Danger(unittest.TestCase):
 
 
 class Output(unittest.TestCase):
-    def run_doc(self, text, family="debian"):
+    def run_doc(self, text, distro="ubuntu24.04"):
         out = io.StringIO()
-        Doctor(Style(False), family, out=out).answer(text)
+        Doctor(Style(False), KB.distros.from_spec(distro), out=out, kb=KB).answer(text)
         return out.getvalue()
 
     def test_distro_commands(self):
-        self.assertIn("sudo dnf install htop", self.run_doc("bash: htop: command not found", "rhel"))
+        self.assertIn("sudo dnf install htop", self.run_doc("bash: htop: command not found", "rocky9"))
+        self.assertIn("sudo yum install htop", self.run_doc("bash: htop: command not found", "centos7"))
         self.assertIn("sudo pacman -S htop", self.run_doc("bash: htop: command not found", "arch"))
+        self.assertIn("apk add htop", self.run_doc("bash: htop: command not found", "alpine"))
+        self.assertIn("sudo apt update && sudo apt install htop", self.run_doc("bash: htop: command not found", "kali"))
 
     def test_command_lookup(self):
         self.assertIn("pack and unpack", self.run_doc("tar"))
 
-    def test_detect_family(self):
-        import tempfile
-        with tempfile.NamedTemporaryFile("w", delete=False) as fh:
-            fh.write('ID="rocky"\nID_LIKE="rhel centos fedora"\n')
-        try:
-            self.assertEqual(detect_family(fh.name), "rhel")
-        finally:
-            os.unlink(fh.name)
+
+def fake_root(files):
+    import tempfile
+    root = tempfile.mkdtemp()
+    os.mkdir(os.path.join(root, "etc"))
+    for name, text in files.items():
+        with open(os.path.join(root, "etc", name), "w") as fh:
+            fh.write(text)
+    return root + "/"
+
+
+class Detection(unittest.TestCase):
+    CASES = [
+        ({"os-release": 'NAME="Rocky Linux"\nID="rocky"\nID_LIKE="rhel centos fedora"\nVERSION_ID="9.4"\n'}, "rocky", "dnf", "systemd"),
+        ({"os-release": 'NAME="CentOS Linux"\nID="centos"\nVERSION_ID="7"\n'}, "centos", "yum", "systemd"),
+        ({"redhat-release": "CentOS release 6.10 (Final)\n"}, "centos", "yum", "sysv"),
+        ({"redhat-release": "Red Hat Enterprise Linux Server release 6.10 (Santiago)\n"}, "rhel", "yum", "sysv"),
+        ({"os-release": 'NAME="Red Hat Enterprise Linux"\nID="rhel"\nVERSION_ID="10.0"\n'}, "rhel", "dnf", "systemd"),
+        ({"os-release": 'NAME="CentOS Stream"\nID="centos"\nVERSION_ID="9"\n'}, "centos-stream", "dnf", "systemd"),
+        ({"os-release": 'PRETTY_NAME="Kali GNU/Linux Rolling"\nID=kali\nID_LIKE=debian\nVERSION_ID="2025.4"\n'}, "kali", "apt", "systemd"),
+        ({"os-release": 'NAME="Amazon Linux"\nID="amzn"\nVERSION_ID="2"\n'}, "amzn", "yum", "systemd"),
+        ({"os-release": 'NAME="Alpine Linux"\nID=alpine\nVERSION_ID=3.21.0\n'}, "alpine", "apk", "openrc"),
+        ({"os-release": 'NAME="SomeNewDistro"\nID=newdistro\nID_LIKE="ubuntu debian"\n'}, None, "apt", "systemd"),
+    ]
+
+    def test_detect(self):
+        for files, want_id, pm, init in self.CASES:
+            with self.subTest(files=files):
+                system = KB.distros.detect(fake_root(files))
+                self.assertEqual(system.id, want_id)
+                self.assertEqual(system.pm, pm)
+                self.assertEqual(system.init, init)
+
+
+class Adapting(unittest.TestCase):
+    def a(self, line, spec):
+        return adapt(line, KB.distros.from_spec(spec))
+
+    def test_rhel6_services(self):
+        self.assertEqual(self.a("sudo systemctl restart nginx", "rhel6"), "sudo service nginx restart")
+        self.assertEqual(self.a("sudo systemctl enable --now sshd", "centos6"),
+                         "sudo chkconfig sshd on && sudo service sshd start")
+        self.assertEqual(self.a("sudo systemctl daemon-reload && sudo systemctl restart myapp", "rhel6"),
+                         "sudo service myapp restart")
+        self.assertIn("/var/log/messages", self.a("journalctl -u nginx -b --no-pager | tail -50", "rhel6"))
+
+    def test_rhel6_firewall(self):
+        out = self.a("sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload", "rhel6")
+        self.assertEqual(out, "sudo iptables -I INPUT -p tcp --dport 8080 -j ACCEPT && sudo service iptables save")
+
+    def test_yum_on_7(self):
+        self.assertEqual(self.a("sudo dnf upgrade --refresh", "rhel7"), "sudo yum update")
+        self.assertEqual(self.a("dnf provides '*/bin/dig'", "centos7"), "yum provides '*/bin/dig'")
+        self.assertEqual(self.a("sudo dnf install htop", "rhel9"), "sudo dnf install htop")
+
+    def test_repos(self):
+        self.assertIn("epel-release-latest-9", self.a("sudo dnf install epel-release", "rhel9"))
+        self.assertEqual(self.a("sudo dnf install epel-release", "rocky9"), "sudo dnf install epel-release")
+        self.assertIn("powertools", self.a("sudo dnf config-manager --set-enabled crb", "almalinux8"))
+        self.assertIn("codeready-builder-for-rhel-10", self.a("sudo dnf config-manager --set-enabled crb", "rhel10"))
+
+    def test_openrc(self):
+        self.assertEqual(self.a("sudo systemctl enable --now nginx", "alpine"),
+                         "sudo rc-update add nginx && sudo rc-service nginx start")
+
+    def test_all_distros_lists_every_family(self):
+        cmd = {"debian": "apt x", "rhel": "dnf x", "arch": "pacman x", "suse": "zypper x"}
+        self.assertEqual(len(pick_command(cmd, None, all_distros=True)), 4)
+
+
+class Ascii(unittest.TestCase):
+    def test_data_is_ascii(self):
+        # Keeps output safe on old terminals and Python 2.
+        import glob
+        for path in glob.glob(os.path.join(os.path.dirname(__file__), "..", "linuxdoctor", "data", "*.json")):
+            with open(path, "rb") as fh:
+                fh.read().decode("ascii")
 
 
 if __name__ == "__main__":
