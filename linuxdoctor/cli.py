@@ -70,7 +70,11 @@ class Doctor:
                 prefix = " " * len(label + ": ") if label else ""
             for lvl, msg in danger.check(line):
                 mark = self.s.bad("  DANGER: ") if lvl == "stop" else self.s.warn("  Careful: ")
-                self.p(indent + mark + msg)
+                pad = len(indent) + (10 if lvl == "stop" else 11)
+                lines = textwrap.wrap(msg, max(WIDTH - pad, 30)) or [""]
+                self.p(indent + mark + lines[0])
+                for ln in lines[1:]:
+                    self.p(" " * pad + ln)
 
     def show_steps(self, steps, groups=()):
         for n, step in enumerate(steps, start=1):
