@@ -1,0 +1,158 @@
+[
+{"id": "rhel", "name": "Red Hat Enterprise Linux", "family": "rhel", "aliases": ["redhat", "red hat", "rhel"],
+ "about": "The paid enterprise Linux from Red Hat. Needs a subscription for updates (a free developer subscription allows up to 16 machines).",
+ "versions": {
+  "6": {"pm": "yum", "init": "sysv", "firewall": "iptables", "status": "End of life (extended support ended June 2024).",
+        "tips": ["No systemd: use 'service NAME start' and 'chkconfig NAME on'.", "Logs are in /var/log/messages and /var/log/secure (no journalctl).", "Firewall is iptables: edit rules, then 'service iptables save'.", "Only Python 2.6 is built in.", "Plan a move to version 8, 9 or 10; there are no more security fixes."]},
+  "7": {"pm": "yum", "init": "systemd", "firewall": "firewalld", "status": "Maintenance ended June 2024; only paid Extended Life Support (to 2028).",
+        "tips": ["Packages: yum (not dnf).", "Extra packages: EPEL 7 is archived; many packages are gone.", "Network config files: /etc/sysconfig/network-scripts/ifcfg-*.", "Only Python 2.7 is built in; python3 can be installed with yum.", "Upgrade path: 7 to 8 with the 'leapp' tool."]},
+  "8": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported (maintenance until 2029).",
+        "tips": ["dnf is the package manager ('yum' still works as a shortcut to dnf).", "Extra repos: EPEL 8 plus CodeReady Builder (Rocky/Alma call it 'powertools').", "AppStream modules: 'dnf module list' shows other versions of PHP, Node.js, etc.", "Upgrade path: 8 to 9 with 'leapp'."]},
+  "9": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported (maintenance until 2032).",
+        "tips": ["root cannot log in over ssh with a password by default; use keys or a normal user with sudo.", "Network: NetworkManager keyfiles; old ifcfg files are deprecated.", "Extra repos: EPEL 9 plus the 'crb' repository.", "Upgrade path: 9 to 10 with 'leapp'."]},
+  "10": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Current major version (released 2025, supported to about 2035).",
+        "tips": ["Needs a newer x86_64 CPU (x86-64-v3) on PCs; very old CPUs cannot run it.", "ifcfg network files are no longer supported; use nmcli or keyfiles.", "Extra repos: EPEL 10 plus 'crb'."]}
+ }},
+
+{"id": "centos", "name": "CentOS Linux", "family": "rhel", "aliases": ["centos linux"],
+ "about": "The free rebuild of Red Hat. CentOS Linux itself has ended; CentOS Stream continues (see centos-stream). Rocky Linux and AlmaLinux are the usual free replacements.",
+ "versions": {
+  "6": {"pm": "yum", "init": "sysv", "firewall": "iptables", "status": "End of life (November 2020). Mirrors moved to vault.centos.org.",
+        "tips": ["No systemd: 'service' and 'chkconfig'.", "yum fails until you point repos at vault.centos.org (see 'ldoc recipe centos-eol-repos').", "Only Python 2.6 is built in."]},
+  "7": {"pm": "yum", "init": "systemd", "firewall": "firewalld", "status": "End of life (June 30, 2024). Mirrors moved to vault.centos.org.",
+        "tips": ["yum fails with mirrorlist errors until you switch to vault.centos.org.", "Move to Rocky Linux or AlmaLinux 8/9 (leapp / ELevate project).", "Only Python 2.7 is built in."]},
+  "8": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "End of life (December 31, 2021).",
+        "tips": ["Convert in place to Rocky (migrate2rocky) or Alma (almalinux-deploy), then update."]}
+ }},
+
+{"id": "centos-stream", "name": "CentOS Stream", "family": "rhel", "aliases": ["stream"],
+ "about": "The development branch just ahead of the next Red Hat minor release. Free; good for testing what comes to RHEL next.",
+ "versions": {
+  "8": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "End of life (May 2024)."},
+  "9": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported until about mid 2027."},
+  "10": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Current."}
+ }},
+
+{"id": "rocky", "name": "Rocky Linux", "family": "rhel", "aliases": ["rocky linux", "rockylinux"],
+ "about": "Free, community rebuild of Red Hat Enterprise Linux. Commands are the same as RHEL of the same version.",
+ "versions": {
+  "8": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported until May 2029.", "tips": ["Extra repos: 'sudo dnf install epel-release' and 'sudo dnf config-manager --set-enabled powertools'."]},
+  "9": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported until May 2032.", "tips": ["Extra repos: 'sudo dnf install epel-release' and 'sudo dnf config-manager --set-enabled crb'."]},
+  "10": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Current (supported to about 2035).", "tips": ["Needs an x86-64-v3 CPU on PCs."]}
+ }},
+
+{"id": "almalinux", "name": "AlmaLinux", "family": "rhel", "aliases": ["alma", "alma linux"],
+ "about": "Free, community rebuild compatible with Red Hat Enterprise Linux. Same commands as RHEL of the same version.",
+ "versions": {
+  "8": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported until 2029.", "tips": ["Extra repos: epel-release and 'powertools'."]},
+  "9": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported until 2032.", "tips": ["Extra repos: epel-release and 'crb'."]},
+  "10": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Current.", "tips": ["AlmaLinux also offers an x86-64-v2 build for older CPUs."]}
+ }},
+
+{"id": "ol", "name": "Oracle Linux", "family": "rhel", "aliases": ["oracle", "oracle linux"],
+ "about": "Oracle's free Red Hat compatible Linux, with an optional Oracle kernel (UEK).",
+ "versions": {
+  "7": {"pm": "yum", "init": "systemd", "firewall": "firewalld", "status": "Extended support only."},
+  "8": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported."},
+  "9": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Supported."},
+  "10": {"pm": "dnf", "init": "systemd", "firewall": "firewalld", "status": "Current."}
+ }},
+
+{"id": "fedora", "name": "Fedora", "family": "rhel", "aliases": [],
+ "about": "Red Hat's fast-moving community distro. A new version about every 6 months, each supported about 13 months. What appears in Fedora reaches RHEL later.",
+ "default": {"pm": "dnf", "init": "systemd", "firewall": "firewalld",
+             "tips": ["Upgrade to the next version: 'sudo dnf upgrade --refresh && sudo dnf system-upgrade download --releasever=N && sudo dnf system-upgrade reboot'.", "Media codecs and NVIDIA drivers come from RPM Fusion.", "Newer Fedora uses dnf5; the commands are the same for normal use."]}},
+
+{"id": "amzn", "name": "Amazon Linux", "family": "rhel", "aliases": ["amazon linux", "amazon"],
+ "about": "Amazon's Linux for AWS servers.",
+ "versions": {
+  "2": {"pm": "yum", "init": "systemd", "firewall": "none", "status": "End of life June 30, 2026.", "tips": ["Extras: 'sudo amazon-linux-extras list'.", "Move to Amazon Linux 2023."]},
+  "2023": {"pm": "dnf", "init": "systemd", "firewall": "none", "status": "Supported until 2029.", "tips": ["No EPEL; packages come only from Amazon's repos.", "Firewall is done with AWS security groups, not on the machine."]}
+ }},
+
+{"id": "ubuntu", "name": "Ubuntu", "family": "debian", "aliases": [],
+ "about": "The most used Linux for desktops and cloud servers. LTS versions (xx.04 in even years) get 5 years of free updates.",
+ "versions": {
+  "18.04": {"pm": "apt", "init": "systemd", "firewall": "ufw", "status": "Standard support ended 2023 (Ubuntu Pro only)."},
+  "20.04": {"pm": "apt", "init": "systemd", "firewall": "ufw", "status": "Standard support ended May 2025 (Ubuntu Pro only)."},
+  "22.04": {"pm": "apt", "init": "systemd", "firewall": "ufw", "status": "Supported until April 2027."},
+  "24.04": {"pm": "apt", "init": "systemd", "firewall": "ufw", "status": "Supported until April 2029.", "tips": ["Repository list moved to /etc/apt/sources.list.d/ubuntu.sources."]},
+  "26.04": {"pm": "apt", "init": "systemd", "firewall": "ufw", "status": "Newest LTS."}
+ },
+ "default": {"pm": "apt", "init": "systemd", "firewall": "ufw",
+             "tips": ["Many packages are in the 'universe' repository.", "Upgrade to the next release: 'sudo do-release-upgrade'.", "Snaps are installed by default; 'snap list' shows them."]}},
+
+{"id": "debian", "name": "Debian", "family": "debian", "aliases": [],
+ "about": "The stable base that Ubuntu, Kali, Mint and many others are built on.",
+ "versions": {
+  "10": {"pm": "apt", "init": "systemd", "firewall": "nftables", "status": "End of life (LTS ended 2024)."},
+  "11": {"pm": "apt", "init": "systemd", "firewall": "nftables", "status": "LTS until August 2026."},
+  "12": {"pm": "apt", "init": "systemd", "firewall": "nftables", "status": "Supported (LTS until 2028)."},
+  "13": {"pm": "apt", "init": "systemd", "firewall": "nftables", "status": "Current stable (trixie)."}
+ },
+ "default": {"pm": "apt", "init": "systemd", "firewall": "nftables",
+             "tips": ["sudo may not be set up: log in with 'su -' and add your user to the 'sudo' group.", "Firmware for Wi-Fi and graphics is in 'non-free-firmware'."]}},
+
+{"id": "kali", "name": "Kali Linux", "family": "debian", "aliases": ["kali linux"],
+ "about": "Debian-based distro for security testing, with hundreds of pentest tools. It is a rolling release (kali-rolling).",
+ "default": {"pm": "apt", "init": "systemd", "firewall": "none",
+             "tips": ["Update with 'sudo apt update && sudo apt full-upgrade' (full-upgrade, not just upgrade).", "Never add Ubuntu PPAs or Debian stable repositories; mixing them breaks Kali.", "The only official repo line is: deb http://http.kali.org/kali kali-rolling main contrib non-free non-free-firmware", "Tool groups are metapackages, e.g. 'sudo apt install kali-linux-default' or 'kali-tools-wireless'.", "If apt says the Kali archive key is missing, download the new keyring (see 'ldoc recipe kali-keyring')."]}},
+
+{"id": "parrot", "name": "Parrot OS", "family": "debian", "aliases": ["parrot", "parrot security"],
+ "about": "Debian-based security and privacy distro, similar to Kali.",
+ "default": {"pm": "apt", "init": "systemd", "firewall": "none", "tips": ["Update with 'sudo parrot-upgrade' or 'sudo apt update && sudo apt full-upgrade'."]}},
+
+{"id": "linuxmint", "name": "Linux Mint", "family": "debian", "aliases": ["mint"],
+ "about": "Beginner-friendly desktop based on Ubuntu LTS (or Debian for LMDE).",
+ "default": {"pm": "apt", "init": "systemd", "firewall": "ufw", "tips": ["Use the Update Manager or 'sudo apt update && sudo apt upgrade'.", "Snap is disabled by default; Flatpak is used instead.", "Timeshift snapshots are the easiest way to undo a bad update."]}},
+
+{"id": "pop", "name": "Pop!_OS", "family": "debian", "aliases": ["popos", "pop os"],
+ "about": "System76's Ubuntu-based desktop, good NVIDIA support.",
+ "default": {"pm": "apt", "init": "systemd", "firewall": "ufw", "tips": ["Upgrade releases with 'pop-upgrade release upgrade'."]}},
+
+{"id": "zorin", "name": "Zorin OS", "family": "debian", "aliases": [], "about": "Ubuntu-based desktop that looks like Windows or macOS.",
+ "default": {"pm": "apt", "init": "systemd", "firewall": "ufw"}},
+
+{"id": "elementary", "name": "elementary OS", "family": "debian", "aliases": [], "about": "Ubuntu-based desktop with a macOS-like style.",
+ "default": {"pm": "apt", "init": "systemd", "firewall": "ufw"}},
+
+{"id": "raspbian", "name": "Raspberry Pi OS", "family": "debian", "aliases": ["raspberry pi os", "raspbian", "raspberry"],
+ "about": "Debian for Raspberry Pi boards (ARM CPUs).",
+ "default": {"pm": "apt", "init": "systemd", "firewall": "none", "tips": ["Settings tool: 'sudo raspi-config'.", "Programs must be built for ARM (aarch64 / armhf), not x86.", "SD cards wear out; frequent 'Read-only file system' errors often mean a dying card."]}},
+
+{"id": "arch", "name": "Arch Linux", "family": "arch", "aliases": ["archlinux"],
+ "about": "Rolling-release, do-it-yourself distro with the Arch Wiki and the AUR (user packages).",
+ "default": {"pm": "pacman", "init": "systemd", "firewall": "none", "tips": ["Always update fully with 'sudo pacman -Syu'; never 'pacman -Sy PKG' alone (partial upgrades break things).", "Read archlinux.org news before big updates.", "AUR packages need a helper like yay or paru; read the PKGBUILD first."]}},
+
+{"id": "manjaro", "name": "Manjaro", "family": "arch", "aliases": [], "about": "Arch-based with tested, delayed updates and graphical tools.",
+ "default": {"pm": "pacman", "init": "systemd", "firewall": "ufw", "tips": ["'pamac' is its package tool (also handles AUR).", "Kernels are managed with 'mhwd-kernel'."]}},
+
+{"id": "endeavouros", "name": "EndeavourOS", "family": "arch", "aliases": ["endeavour"], "about": "Arch with an easy installer.",
+ "default": {"pm": "pacman", "init": "systemd", "firewall": "firewalld", "tips": ["Update with 'yay' or 'sudo pacman -Syu'."]}},
+
+{"id": "opensuse-leap", "name": "openSUSE Leap", "family": "suse", "aliases": ["opensuse", "leap"],
+ "about": "Stable openSUSE, shares its base with SUSE Linux Enterprise.",
+ "default": {"pm": "zypper", "init": "systemd", "firewall": "firewalld", "tips": ["YaST is the all-in-one settings tool: 'sudo yast'.", "Btrfs snapshots with snapper let you roll back a bad update from the boot menu."]}},
+
+{"id": "opensuse-tumbleweed", "name": "openSUSE Tumbleweed", "family": "suse", "aliases": ["tumbleweed"],
+ "about": "Rolling-release openSUSE.",
+ "default": {"pm": "zypper", "init": "systemd", "firewall": "firewalld", "tips": ["Update with 'sudo zypper dup' (not 'zypper update')."]}},
+
+{"id": "sles", "name": "SUSE Linux Enterprise Server", "family": "suse", "aliases": ["suse", "sles"],
+ "about": "SUSE's paid enterprise Linux.",
+ "default": {"pm": "zypper", "init": "systemd", "firewall": "firewalld", "tips": ["Register with 'sudo SUSEConnect -r CODE' to get updates."]}},
+
+{"id": "alpine", "name": "Alpine Linux", "family": "alpine", "aliases": [],
+ "about": "Very small distro, common in Docker images. Uses musl instead of glibc and OpenRC instead of systemd.",
+ "default": {"pm": "apk", "init": "openrc", "firewall": "none", "tips": ["Packages: 'apk add NAME', 'apk del NAME', 'apk update && apk upgrade'.", "Services: 'rc-service NAME start', start at boot with 'rc-update add NAME'.", "Programs built for glibc (most downloads) may not run; look for a musl or Alpine build.", "bash is not installed by default; the shell is ash ('apk add bash')."]}},
+
+{"id": "gentoo", "name": "Gentoo", "family": "gentoo", "aliases": [], "about": "Source-based distro: programs are compiled on your machine.",
+ "default": {"pm": "emerge", "init": "openrc", "firewall": "none", "tips": ["Sync and update: 'sudo emerge --sync && sudo emerge -avuDN @world'.", "Install: 'sudo emerge -av CATEGORY/NAME'."]}},
+
+{"id": "void", "name": "Void Linux", "family": "void", "aliases": [], "about": "Independent rolling distro with runit and xbps.",
+ "default": {"pm": "xbps", "init": "runit", "firewall": "none", "tips": ["Install: 'sudo xbps-install NAME'; update: 'sudo xbps-install -Su'.", "Enable a service: 'sudo ln -s /etc/sv/NAME /var/service/'."]}},
+
+{"id": "nixos", "name": "NixOS", "family": "nixos", "aliases": ["nix"],
+ "about": "The whole system is described in one config file (/etc/nixos/configuration.nix).",
+ "default": {"pm": "nix", "init": "systemd", "firewall": "nixos", "tips": ["Add programs to environment.systemPackages in configuration.nix, then 'sudo nixos-rebuild switch'.", "Try a program without installing: 'nix-shell -p NAME'.", "Normal install commands (apt, dnf) do not exist."]}}
+]

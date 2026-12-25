@@ -1,0 +1,7287 @@
+[
+ {
+  "name": "alias",
+  "category": "Shell",
+  "summary": "short names for long commands",
+  "usage": "alias name='command'",
+  "options": [
+   [
+    "(no args)",
+    "list aliases"
+   ],
+   [
+    "unalias NAME",
+    "remove one"
+   ]
+  ],
+  "examples": [
+   [
+    "alias ll='ls -lah'",
+    "a shortcut; add to ~/.bashrc to keep it"
+   ]
+  ],
+  "keywords": [
+   "shortcut",
+   "custom command"
+  ],
+  "aliases": [
+   "unalias"
+  ],
+  "see": []
+ },
+ {
+  "name": "apt",
+  "category": "Packages",
+  "summary": "install and update software (Debian, Ubuntu, Mint)",
+  "usage": "sudo apt [command] [package...]",
+  "subcommands": [
+   [
+    "update",
+    "refresh the list of available packages (do this first)"
+   ],
+   [
+    "upgrade",
+    "install all updates"
+   ],
+   [
+    "full-upgrade",
+    "updates that may add or remove packages"
+   ],
+   [
+    "install",
+    "install packages"
+   ],
+   [
+    "remove",
+    "uninstall, keep settings"
+   ],
+   [
+    "purge",
+    "uninstall and delete settings"
+   ],
+   [
+    "autoremove",
+    "remove packages nobody needs any more"
+   ],
+   [
+    "search",
+    "search by name and description"
+   ],
+   [
+    "show",
+    "details of a package"
+   ],
+   [
+    "list --installed",
+    "what is installed"
+   ],
+   [
+    "list --upgradable",
+    "what can be updated"
+   ],
+   [
+    "clean",
+    "delete downloaded package files"
+   ],
+   [
+    "policy",
+    "which versions are available and from where"
+   ]
+  ],
+  "options": [
+   [
+    "-y",
+    "answer yes automatically"
+   ],
+   [
+    "--no-install-recommends",
+    "skip optional extras"
+   ],
+   [
+    "--reinstall",
+    "install again"
+   ],
+   [
+    "--fix-broken",
+    "repair dependency problems"
+   ],
+   [
+    "-s",
+    "simulate only"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo apt update && sudo apt upgrade",
+    "update everything"
+   ],
+   [
+    "sudo apt install vlc",
+    "install VLC"
+   ],
+   [
+    "apt list --installed | grep python",
+    "installed python packages"
+   ],
+   [
+    "sudo apt autoremove && sudo apt clean",
+    "free disk space"
+   ]
+  ],
+  "keywords": [
+   "install software",
+   "package manager",
+   "update",
+   "uninstall",
+   "ubuntu"
+  ],
+  "aliases": [
+   "apt-get",
+   "apt-cache"
+  ],
+  "see": [
+   "dpkg",
+   "snap"
+  ]
+ },
+ {
+  "name": "at",
+  "category": "Scheduling",
+  "summary": "run a command once, later",
+  "usage": "at TIME",
+  "options": [
+   [
+    "now + 30 minutes",
+    "in half an hour"
+   ],
+   [
+    "23:00",
+    "tonight at 11"
+   ],
+   [
+    "-l",
+    "list pending jobs (atq)"
+   ],
+   [
+    "-r N",
+    "remove job N (atrm)"
+   ]
+  ],
+  "examples": [
+   [
+    "echo 'sudo reboot' | at 03:00",
+    "reboot at 3 AM once"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install at",
+   "rhel": "sudo dnf install at",
+   "arch": "sudo pacman -S at",
+   "suse": "sudo zypper install at"
+  },
+  "keywords": [
+   "run later",
+   "once",
+   "delay"
+  ],
+  "aliases": [
+   "atq",
+   "atrm"
+  ],
+  "see": [
+   "crontab"
+  ]
+ },
+ {
+  "name": "awk",
+  "category": "Text",
+  "summary": "a small language for working with columns of text",
+  "usage": "awk [-F sep] 'pattern { action }' [file]",
+  "options": [
+   [
+    "-F ':'",
+    "column separator (default: spaces)"
+   ],
+   [
+    "$1, $2 ...",
+    "column 1, 2..., $0 is the whole line, $NF the last"
+   ],
+   [
+    "NR",
+    "line number"
+   ],
+   [
+    "-v name=val",
+    "pass a variable in"
+   ]
+  ],
+  "examples": [
+   [
+    "awk '{print $1}' access.log",
+    "first column of each line"
+   ],
+   [
+    "awk -F: '$3 >= 1000 {print $1}' /etc/passwd",
+    "normal (non-system) users"
+   ],
+   [
+    "df -h | awk 'NR>1 && $5+0 > 80'",
+    "disks more than 80% full"
+   ],
+   [
+    "awk '{s+=$1} END {print s}' numbers.txt",
+    "add up a column"
+   ]
+  ],
+  "keywords": [
+   "columns",
+   "text processing",
+   "sum column"
+  ],
+  "aliases": [
+   "gawk",
+   "mawk"
+  ],
+  "see": [
+   "cut",
+   "sed",
+   "grep"
+  ]
+ },
+ {
+  "name": "bash",
+  "category": "Shell",
+  "summary": "the usual Linux shell; also runs scripts",
+  "usage": "bash [options] [script]",
+  "options": [
+   [
+    "-n",
+    "check a script for syntax errors without running it"
+   ],
+   [
+    "-x",
+    "print each line as it runs (debugging)"
+   ],
+   [
+    "-c 'cmd'",
+    "run a command string"
+   ],
+   [
+    "set -euo pipefail",
+    "in scripts: stop on errors and unset variables"
+   ]
+  ],
+  "examples": [
+   [
+    "bash -x ./deploy.sh",
+    "see exactly where a script fails"
+   ],
+   [
+    "chsh -s /bin/bash",
+    "make bash your login shell"
+   ]
+  ],
+  "keywords": [
+   "shell",
+   "script",
+   "terminal"
+  ],
+  "aliases": [
+   "sh",
+   "zsh",
+   "chsh"
+  ],
+  "see": [
+   "shellcheck"
+  ]
+ },
+ {
+  "name": "blkid",
+  "category": "Disks",
+  "summary": "show the UUID and type of partitions",
+  "usage": "sudo blkid [device]",
+  "options": [
+   [
+    "-o list",
+    "a table"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo blkid /dev/sdb1",
+    "UUID for /etc/fstab"
+   ]
+  ],
+  "keywords": [
+   "uuid",
+   "partition id"
+  ],
+  "see": [
+   "lsblk"
+  ]
+ },
+ {
+  "name": "cat",
+  "category": "Text",
+  "summary": "print files to the screen or join them",
+  "usage": "cat [options] file...",
+  "options": [
+   [
+    "-n",
+    "number every line"
+   ],
+   [
+    "-A",
+    "show hidden characters (tabs ^I, line ends $, Windows ^M)"
+   ],
+   [
+    "-s",
+    "squeeze many blank lines into one"
+   ]
+  ],
+  "examples": [
+   [
+    "cat /etc/os-release",
+    "which Linux is this?"
+   ],
+   [
+    "cat part1 part2 > whole",
+    "join files"
+   ],
+   [
+    "cat -A script.sh | head",
+    "look for Windows line endings"
+   ]
+  ],
+  "keywords": [
+   "show file",
+   "print file",
+   "read file",
+   "view"
+  ],
+  "see": [
+   "less",
+   "head",
+   "tail"
+  ]
+ },
+ {
+  "name": "cd",
+  "category": "Files and folders",
+  "summary": "change the current folder",
+  "usage": "cd [folder]",
+  "options": [
+   [
+    "cd",
+    "with nothing: go to your home folder"
+   ],
+   [
+    "cd -",
+    "go back to the previous folder"
+   ],
+   [
+    "cd ..",
+    "go up one level"
+   ],
+   [
+    "cd ~/x",
+    "~ means your home folder"
+   ]
+  ],
+  "examples": [
+   [
+    "cd /var/log",
+    "go to the log folder"
+   ],
+   [
+    "cd \"My Files\"",
+    "quote names that have spaces"
+   ]
+  ],
+  "keywords": [
+   "change directory",
+   "go to folder",
+   "navigate"
+  ],
+  "see": [
+   "pwd",
+   "ls"
+  ]
+ },
+ {
+  "name": "chattr",
+  "category": "Permissions",
+  "summary": "set special file flags (immutable, append-only)",
+  "usage": "chattr [+-=]flags file",
+  "options": [
+   [
+    "+i",
+    "immutable: cannot be changed or deleted, even by root"
+   ],
+   [
+    "-i",
+    "remove immutable"
+   ],
+   [
+    "+a",
+    "can only be added to (good for logs)"
+   ],
+   [
+    "-R",
+    "recursive"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo chattr +i /etc/resolv.conf",
+    "stop programs rewriting DNS settings"
+   ],
+   [
+    "sudo chattr -i file",
+    "allow changes again"
+   ]
+  ],
+  "keywords": [
+   "immutable",
+   "protect file"
+  ],
+  "see": [
+   "lsattr"
+  ]
+ },
+ {
+  "name": "chmod",
+  "category": "Permissions",
+  "summary": "change who may read, write or run a file",
+  "usage": "chmod [options] mode file...",
+  "about": "Numbers: 4 read, 2 write, 1 run, added up for owner, group, others. 755 = owner all, others read+run. 644 = owner read+write, others read. 600 = only the owner. Letters: u owner, g group, o others, a all; + add, - remove.",
+  "options": [
+   [
+    "-R",
+    "also everything inside folders"
+   ],
+   [
+    "-v",
+    "show each change"
+   ],
+   [
+    "u+x",
+    "owner may run it"
+   ],
+   [
+    "go-rwx",
+    "group and others lose all rights"
+   ],
+   [
+    "--reference=FILE",
+    "copy permissions from FILE"
+   ]
+  ],
+  "examples": [
+   [
+    "chmod +x install.sh",
+    "make a script runnable"
+   ],
+   [
+    "chmod 600 ~/.ssh/id_ed25519",
+    "private key: only you"
+   ],
+   [
+    "find site -type d -exec chmod 755 {} + ; find site -type f -exec chmod 644 {} +",
+    "sane rights for a web folder"
+   ]
+  ],
+  "danger": "chmod -R 777 on a system folder makes everything writable by everyone and breaks sudo/ssh. Never use 777 to 'fix' a problem.",
+  "keywords": [
+   "permissions",
+   "executable",
+   "rights",
+   "access"
+  ],
+  "see": [
+   "chown",
+   "ls",
+   "umask"
+  ]
+ },
+ {
+  "name": "chown",
+  "category": "Permissions",
+  "summary": "change the owner and group of files",
+  "usage": "chown [options] user[:group] file...",
+  "options": [
+   [
+    "-R",
+    "also everything inside folders"
+   ],
+   [
+    "-v",
+    "show each change"
+   ],
+   [
+    "-h",
+    "change the link itself, not its target"
+   ],
+   [
+    "--reference=FILE",
+    "copy owner from FILE"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo chown $USER:$USER file",
+    "make a file yours"
+   ],
+   [
+    "sudo chown -R www-data:www-data /var/www/site",
+    "web server owns the site"
+   ]
+  ],
+  "danger": "chown -R on / or /usr breaks the system. Double-check the path.",
+  "keywords": [
+   "owner",
+   "ownership",
+   "group"
+  ],
+  "aliases": [
+   "chgrp"
+  ],
+  "see": [
+   "chmod",
+   "id"
+  ]
+ },
+ {
+  "name": "chroot",
+  "category": "System info",
+  "summary": "run a shell inside another system's files (used for repairs)",
+  "usage": "sudo chroot /mnt [command]",
+  "options": [],
+  "examples": [
+   [
+    "sudo chroot /mnt /bin/bash",
+    "work inside your installed system from a live USB (after binding /dev /proc /sys)"
+   ]
+  ],
+  "keywords": [
+   "repair",
+   "live usb",
+   "rescue"
+  ],
+  "aliases": [
+   "arch-chroot"
+  ],
+  "see": [
+   "mount"
+  ]
+ },
+ {
+  "name": "coredumpctl",
+  "category": "Logs",
+  "summary": "list and inspect program crashes",
+  "usage": "coredumpctl [list|info|debug] [PID|name]",
+  "options": [],
+  "examples": [
+   [
+    "coredumpctl list",
+    "recent crashes"
+   ],
+   [
+    "coredumpctl info firefox",
+    "details of the last firefox crash"
+   ]
+  ],
+  "keywords": [
+   "crash",
+   "core dump",
+   "segfault"
+  ],
+  "see": [
+   "journalctl"
+  ]
+ },
+ {
+  "name": "cp",
+  "category": "Files and folders",
+  "summary": "copy files and folders",
+  "usage": "cp [options] source... destination",
+  "options": [
+   [
+    "-r",
+    "copy folders and everything inside (also -R)"
+   ],
+   [
+    "-a",
+    "archive: keep permissions, owner, dates, links; implies -r"
+   ],
+   [
+    "-i",
+    "ask before overwriting"
+   ],
+   [
+    "-n",
+    "never overwrite"
+   ],
+   [
+    "-u",
+    "copy only when the source is newer"
+   ],
+   [
+    "-v",
+    "show each file"
+   ],
+   [
+    "-p",
+    "keep mode, owner and dates"
+   ],
+   [
+    "-l",
+    "make hard links instead of copies"
+   ],
+   [
+    "--backup",
+    "keep a backup of files that would be overwritten"
+   ]
+  ],
+  "examples": [
+   [
+    "cp report.pdf ~/Documents/",
+    "copy a file into a folder"
+   ],
+   [
+    "cp -a /etc/nginx /root/nginx-backup",
+    "full copy of a folder, keeping everything"
+   ],
+   [
+    "cp -iv *.jpg /media/usb/",
+    "copy photos, asking before overwrite"
+   ]
+  ],
+  "keywords": [
+   "copy",
+   "duplicate",
+   "backup file"
+  ],
+  "see": [
+   "mv",
+   "rsync",
+   "scp"
+  ]
+ },
+ {
+  "name": "crontab",
+  "category": "Scheduling",
+  "summary": "run commands on a schedule",
+  "usage": "crontab -e | -l",
+  "about": "Line format: minute hour day-of-month month day-of-week command. * means every. Examples: '0 2 * * *' = 2 AM daily, '*/15 * * * *' = every 15 minutes, '0 9 * * 1' = Mondays 9 AM. Use full paths; cron has a tiny PATH.",
+  "options": [
+   [
+    "-e",
+    "edit your schedule"
+   ],
+   [
+    "-l",
+    "list it"
+   ],
+   [
+    "-u USER",
+    "another user's (with sudo)"
+   ],
+   [
+    "-r",
+    "delete ALL your jobs (careful)"
+   ]
+  ],
+  "examples": [
+   [
+    "crontab -e",
+    "add: 0 2 * * * /home/me/backup.sh >> /home/me/backup.log 2>&1"
+   ],
+   [
+    "crontab -l > cron-backup.txt",
+    "save a copy of your jobs"
+   ]
+  ],
+  "keywords": [
+   "schedule",
+   "cron",
+   "run every day",
+   "automatic",
+   "timer",
+   "repeat"
+  ],
+  "aliases": [
+   "cron"
+  ],
+  "see": [
+   "at",
+   "systemctl"
+  ]
+ },
+ {
+  "name": "curl",
+  "category": "Network",
+  "summary": "talk to web servers and download files",
+  "usage": "curl [options] URL",
+  "options": [
+   [
+    "-O",
+    "save with the remote file name"
+   ],
+   [
+    "-o FILE",
+    "save as FILE"
+   ],
+   [
+    "-L",
+    "follow redirects"
+   ],
+   [
+    "-I",
+    "headers only"
+   ],
+   [
+    "-s / -S",
+    "silent / still show errors"
+   ],
+   [
+    "-f",
+    "fail on HTTP errors"
+   ],
+   [
+    "-C -",
+    "continue a broken download"
+   ],
+   [
+    "-X POST",
+    "request method"
+   ],
+   [
+    "-H 'Header: v'",
+    "add a header"
+   ],
+   [
+    "-d 'data'",
+    "send data"
+   ],
+   [
+    "-u user:pass",
+    "login"
+   ],
+   [
+    "-k",
+    "ignore certificate errors (testing only)"
+   ],
+   [
+    "--retry N",
+    "retry N times"
+   ],
+   [
+    "-v",
+    "show everything (debugging)"
+   ]
+  ],
+  "examples": [
+   [
+    "curl -LO https://example.com/file.tar.gz",
+    "download a file"
+   ],
+   [
+    "curl -sSI https://example.com",
+    "see the response headers"
+   ],
+   [
+    "curl -X POST -H 'Content-Type: application/json' -d '{\"a\":1}' http://localhost:3000/api",
+    "call a JSON API"
+   ]
+  ],
+  "keywords": [
+   "download",
+   "http",
+   "api",
+   "web request"
+  ],
+  "see": [
+   "wget"
+  ]
+ },
+ {
+  "name": "cut",
+  "category": "Text",
+  "summary": "take columns out of each line",
+  "usage": "cut -d DELIM -f FIELDS [file]",
+  "options": [
+   [
+    "-d ','",
+    "column separator (default tab)"
+   ],
+   [
+    "-f 1,3",
+    "which columns"
+   ],
+   [
+    "-c 1-10",
+    "which characters"
+   ]
+  ],
+  "examples": [
+   [
+    "cut -d: -f1 /etc/passwd",
+    "list all user names"
+   ],
+   [
+    "cut -d, -f2,4 data.csv",
+    "columns 2 and 4 of a CSV"
+   ]
+  ],
+  "keywords": [
+   "columns",
+   "fields",
+   "split"
+  ],
+  "see": [
+   "awk"
+  ]
+ },
+ {
+  "name": "date",
+  "category": "System info",
+  "summary": "show or set the date and time",
+  "usage": "date [+FORMAT]",
+  "options": [
+   [
+    "+%F",
+    "2025-01-31"
+   ],
+   [
+    "+%T",
+    "14:05:09"
+   ],
+   [
+    "+%s",
+    "seconds since 1970"
+   ],
+   [
+    "-d 'tomorrow'",
+    "another date"
+   ],
+   [
+    "-u",
+    "UTC"
+   ]
+  ],
+  "examples": [
+   [
+    "date +%F_%H-%M",
+    "for file names: 2025-01-31_14-05"
+   ],
+   [
+    "date -d @1700000000",
+    "turn a timestamp into a date"
+   ]
+  ],
+  "keywords": [
+   "time",
+   "date",
+   "clock"
+  ],
+  "see": [
+   "timedatectl"
+  ]
+ },
+ {
+  "name": "dd",
+  "category": "Disks",
+  "summary": "copy raw data, e.g. write an ISO to a USB stick",
+  "usage": "sudo dd if=input of=output bs=4M status=progress",
+  "options": [
+   [
+    "if=",
+    "input file or device"
+   ],
+   [
+    "of=",
+    "output file or device"
+   ],
+   [
+    "bs=4M",
+    "block size (speed)"
+   ],
+   [
+    "status=progress",
+    "show progress"
+   ],
+   [
+    "conv=fsync",
+    "make sure everything is written before ending"
+   ],
+   [
+    "count=N",
+    "copy only N blocks"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo dd if=ubuntu.iso of=/dev/sdX bs=4M status=progress conv=fsync",
+    "make a bootable USB (sdX = the stick, NOT a partition)"
+   ]
+  ],
+  "danger": "dd writes over the target without asking. A wrong of= destroys that disk. Check with lsblk; nicknamed 'disk destroyer'.",
+  "keywords": [
+   "bootable usb",
+   "iso to usb",
+   "clone disk",
+   "disk image"
+  ],
+  "see": [
+   "lsblk"
+  ]
+ },
+ {
+  "name": "df",
+  "category": "Disks",
+  "summary": "show free space on each disk",
+  "usage": "df [options] [path]",
+  "options": [
+   [
+    "-h",
+    "readable sizes"
+   ],
+   [
+    "-T",
+    "show filesystem type"
+   ],
+   [
+    "-i",
+    "show inodes (file slots) instead of bytes"
+   ],
+   [
+    "-x tmpfs",
+    "hide this type"
+   ],
+   [
+    "--total",
+    "a total line"
+   ]
+  ],
+  "examples": [
+   [
+    "df -h",
+    "how full are my disks?"
+   ],
+   [
+    "df -h /home",
+    "the disk that holds /home"
+   ],
+   [
+    "df -i",
+    "out of file slots?"
+   ]
+  ],
+  "keywords": [
+   "disk space",
+   "free space",
+   "storage",
+   "disk usage",
+   "how much space"
+  ],
+  "see": [
+   "du",
+   "ncdu",
+   "lsblk"
+  ]
+ },
+ {
+  "name": "diff",
+  "category": "Text",
+  "summary": "show the differences between two files",
+  "usage": "diff [options] file1 file2",
+  "options": [
+   [
+    "-u",
+    "unified format (the usual patch style)"
+   ],
+   [
+    "-r",
+    "compare folders"
+   ],
+   [
+    "-q",
+    "only say if they differ"
+   ],
+   [
+    "-y",
+    "side by side"
+   ],
+   [
+    "-w",
+    "ignore whitespace"
+   ]
+  ],
+  "examples": [
+   [
+    "diff -u old.conf new.conf",
+    "what changed?"
+   ],
+   [
+    "diff -rq dir1 dir2",
+    "which files differ between two folders"
+   ]
+  ],
+  "keywords": [
+   "compare files",
+   "difference"
+  ],
+  "see": []
+ },
+ {
+  "name": "dig",
+  "category": "Network",
+  "summary": "ask DNS servers about a name",
+  "usage": "dig [@server] name [type]",
+  "options": [
+   [
+    "+short",
+    "only the answer"
+   ],
+   [
+    "MX / TXT / AAAA / NS",
+    "record type"
+   ],
+   [
+    "@1.1.1.1",
+    "ask a specific DNS server"
+   ],
+   [
+    "-x IP",
+    "reverse lookup"
+   ]
+  ],
+  "examples": [
+   [
+    "dig +short example.com",
+    "the IP of a name"
+   ],
+   [
+    "dig example.com MX +short",
+    "mail servers of a domain"
+   ],
+   [
+    "dig @8.8.8.8 example.com",
+    "compare with Google's DNS"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install dnsutils",
+   "rhel": "sudo dnf install bind-utils",
+   "arch": "sudo pacman -S bind",
+   "suse": "sudo zypper install bind-utils"
+  },
+  "keywords": [
+   "dns",
+   "lookup",
+   "domain"
+  ],
+  "aliases": [
+   "nslookup",
+   "host"
+  ],
+  "see": [
+   "resolvectl"
+  ]
+ },
+ {
+  "name": "dmesg",
+  "category": "Logs",
+  "summary": "kernel messages (hardware, drivers, disks, USB)",
+  "usage": "sudo dmesg [options]",
+  "options": [
+   [
+    "-T",
+    "readable dates"
+   ],
+   [
+    "-w",
+    "follow new messages"
+   ],
+   [
+    "-l err,warn",
+    "only errors and warnings"
+   ],
+   [
+    "-H",
+    "readable, paged, coloured"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo dmesg -T | tail -30",
+    "what just happened? (plug a USB in and run this)"
+   ],
+   [
+    "sudo dmesg -T | grep -i error",
+    "kernel errors"
+   ]
+  ],
+  "keywords": [
+   "kernel log",
+   "hardware errors",
+   "usb",
+   "driver"
+  ],
+  "see": [
+   "journalctl",
+   "lsusb"
+  ]
+ },
+ {
+  "name": "dnf",
+  "category": "Packages",
+  "summary": "install and update software (Fedora, RHEL, Rocky, Alma)",
+  "usage": "sudo dnf [command] [package...]",
+  "subcommands": [
+   [
+    "install",
+    "install packages (also local .rpm files)"
+   ],
+   [
+    "upgrade",
+    "install all updates"
+   ],
+   [
+    "remove",
+    "uninstall"
+   ],
+   [
+    "autoremove",
+    "remove unneeded dependencies"
+   ],
+   [
+    "search",
+    "search packages"
+   ],
+   [
+    "info",
+    "details of a package"
+   ],
+   [
+    "provides",
+    "which package has a file or command"
+   ],
+   [
+    "list installed",
+    "what is installed"
+   ],
+   [
+    "check-update",
+    "list available updates"
+   ],
+   [
+    "history",
+    "past transactions (history undo N to undo)"
+   ],
+   [
+    "repolist",
+    "enabled repositories"
+   ],
+   [
+    "clean all",
+    "clear caches"
+   ],
+   [
+    "groupinstall",
+    "install a group like 'Development Tools'"
+   ]
+  ],
+  "options": [
+   [
+    "-y",
+    "answer yes"
+   ],
+   [
+    "--refresh",
+    "refresh metadata first"
+   ],
+   [
+    "--enablerepo=NAME",
+    "use a disabled repo once"
+   ],
+   [
+    "--nogpgcheck",
+    "skip signature check (avoid)"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo dnf upgrade --refresh",
+    "update everything"
+   ],
+   [
+    "sudo dnf install epel-release",
+    "add EPEL on Rocky/Alma"
+   ],
+   [
+    "dnf provides '*/bin/dig'",
+    "which package has dig? (bind-utils)"
+   ],
+   [
+    "sudo dnf history undo last",
+    "undo the last install"
+   ]
+  ],
+  "keywords": [
+   "install software",
+   "package manager",
+   "fedora",
+   "red hat",
+   "rhel",
+   "yum"
+  ],
+  "aliases": [
+   "yum"
+  ],
+  "see": [
+   "rpm"
+  ]
+ },
+ {
+  "name": "docker",
+  "category": "Containers",
+  "summary": "run apps in containers",
+  "usage": "docker [command]",
+  "subcommands": [
+   [
+    "ps",
+    "running containers (-a for all)"
+   ],
+   [
+    "images",
+    "downloaded images"
+   ],
+   [
+    "run",
+    "start a new container"
+   ],
+   [
+    "exec -it NAME bash",
+    "open a shell inside"
+   ],
+   [
+    "logs -f NAME",
+    "follow a container's output"
+   ],
+   [
+    "stop / start / restart",
+    "control a container"
+   ],
+   [
+    "rm / rmi",
+    "delete a container / image"
+   ],
+   [
+    "compose up -d",
+    "start a compose project in the background"
+   ],
+   [
+    "system df",
+    "disk used by Docker"
+   ],
+   [
+    "system prune",
+    "delete unused containers, networks, images"
+   ]
+  ],
+  "options": [
+   [
+    "-d",
+    "run in the background"
+   ],
+   [
+    "-p 8080:80",
+    "publish a port host:container"
+   ],
+   [
+    "-v /host:/data",
+    "mount a folder"
+   ],
+   [
+    "--name NAME",
+    "name it"
+   ],
+   [
+    "--rm",
+    "delete it when it stops"
+   ],
+   [
+    "-e KEY=val",
+    "set an environment variable"
+   ]
+  ],
+  "examples": [
+   [
+    "docker run -d --name web -p 8080:80 nginx",
+    "a web server on port 8080"
+   ],
+   [
+    "docker exec -it web sh",
+    "get a shell inside"
+   ],
+   [
+    "docker system df && docker system prune",
+    "free disk space"
+   ]
+  ],
+  "danger": "'docker system prune -a --volumes' also deletes unused images and data volumes.",
+  "keywords": [
+   "container",
+   "image",
+   "compose"
+  ],
+  "aliases": [
+   "podman"
+  ],
+  "see": [
+   "systemctl"
+  ]
+ },
+ {
+  "name": "dos2unix",
+  "category": "Text",
+  "summary": "convert Windows line endings to Linux",
+  "usage": "dos2unix file...",
+  "options": [
+   [
+    "-n IN OUT",
+    "write to a new file"
+   ]
+  ],
+  "examples": [
+   [
+    "dos2unix script.sh",
+    "fix '^M' / bad interpreter errors"
+   ],
+   [
+    "sed -i 's/\\r$//' script.sh",
+    "the same without installing anything"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install dos2unix",
+   "rhel": "sudo dnf install dos2unix",
+   "arch": "sudo pacman -S dos2unix",
+   "suse": "sudo zypper install dos2unix"
+  },
+  "keywords": [
+   "crlf",
+   "line endings",
+   "windows"
+  ],
+  "aliases": [
+   "unix2dos"
+  ],
+  "see": [
+   "sed"
+  ]
+ },
+ {
+  "name": "dpkg",
+  "category": "Packages",
+  "summary": "low-level Debian package tool (.deb files)",
+  "usage": "sudo dpkg [options]",
+  "options": [
+   [
+    "-i FILE.deb",
+    "install a .deb file (better: sudo apt install ./FILE.deb, which fetches dependencies)"
+   ],
+   [
+    "-l",
+    "list installed packages"
+   ],
+   [
+    "-L PKG",
+    "files a package installed"
+   ],
+   [
+    "-S FILE",
+    "which package owns a file"
+   ],
+   [
+    "-r PKG",
+    "remove"
+   ],
+   [
+    "--configure -a",
+    "finish interrupted installs"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo apt install ./chrome.deb",
+    "install a downloaded .deb with its dependencies"
+   ],
+   [
+    "dpkg -S /usr/bin/ls",
+    "which package gave me ls?"
+   ]
+  ],
+  "keywords": [
+   "deb file",
+   "install deb"
+  ],
+  "see": [
+   "apt"
+  ]
+ },
+ {
+  "name": "du",
+  "category": "Disks",
+  "summary": "show how much space files and folders use",
+  "usage": "du [options] [path...]",
+  "options": [
+   [
+    "-s",
+    "one total per argument"
+   ],
+   [
+    "-h",
+    "readable sizes"
+   ],
+   [
+    "-x",
+    "stay on one filesystem"
+   ],
+   [
+    "--max-depth=N",
+    "only N levels deep (also -d N)"
+   ],
+   [
+    "-a",
+    "include files, not only folders"
+   ],
+   [
+    "-c",
+    "grand total"
+   ],
+   [
+    "--exclude=PATTERN",
+    "skip some files"
+   ]
+  ],
+  "examples": [
+   [
+    "du -sh * | sort -h",
+    "sizes of everything here, smallest to biggest"
+   ],
+   [
+    "sudo du -xh / --max-depth=2 2>/dev/null | sort -h | tail -20",
+    "biggest folders on the system disk"
+   ],
+   [
+    "du -sh ~/.cache",
+    "size of the cache folder"
+   ]
+  ],
+  "keywords": [
+   "folder size",
+   "space used",
+   "big folders",
+   "disk usage"
+  ],
+  "see": [
+   "df",
+   "ncdu"
+  ]
+ },
+ {
+  "name": "echo",
+  "category": "Shell",
+  "summary": "print text",
+  "usage": "echo [options] text",
+  "options": [
+   [
+    "-n",
+    "no new line at the end"
+   ],
+   [
+    "-e",
+    "understand \\n and \\t"
+   ]
+  ],
+  "examples": [
+   [
+    "echo $PATH",
+    "show a variable"
+   ],
+   [
+    "echo 'hello' > file.txt",
+    "write text to a file (> replaces, >> adds)"
+   ]
+  ],
+  "keywords": [
+   "print",
+   "output text"
+  ],
+  "aliases": [
+   "printf"
+  ],
+  "see": [
+   "cat"
+  ]
+ },
+ {
+  "name": "export",
+  "category": "Shell",
+  "summary": "set an environment variable for programs you start",
+  "usage": "export NAME=value",
+  "options": [
+   [
+    "-p",
+    "list exported variables"
+   ]
+  ],
+  "examples": [
+   [
+    "export PATH=\"$HOME/.local/bin:$PATH\"",
+    "add a folder to PATH (put in ~/.bashrc to keep)"
+   ],
+   [
+    "env | sort",
+    "see all variables"
+   ]
+  ],
+  "keywords": [
+   "environment variable",
+   "path",
+   "variable"
+  ],
+  "aliases": [
+   "env",
+   "printenv"
+  ],
+  "see": [
+   "source"
+  ]
+ },
+ {
+  "name": "fail2ban-client",
+  "category": "Security",
+  "summary": "control fail2ban, which bans IPs that keep failing to log in",
+  "usage": "sudo fail2ban-client [command]",
+  "options": [
+   [
+    "status",
+    "active jails"
+   ],
+   [
+    "status sshd",
+    "banned IPs for ssh"
+   ],
+   [
+    "set sshd unbanip IP",
+    "unban an address"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo fail2ban-client status sshd",
+    "who is banned?"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install fail2ban",
+   "rhel": "sudo dnf install fail2ban   # EPEL",
+   "arch": "sudo pacman -S fail2ban",
+   "suse": "sudo zypper install fail2ban"
+  },
+  "keywords": [
+   "brute force",
+   "ban ip",
+   "ssh attacks"
+  ],
+  "see": [
+   "ssh"
+  ]
+ },
+ {
+  "name": "fdisk",
+  "category": "Disks",
+  "summary": "view or change partition tables",
+  "usage": "sudo fdisk [options] /dev/sdX",
+  "about": "Inside: p print, n new, d delete, t type, w write and quit, q quit WITHOUT saving.",
+  "options": [
+   [
+    "-l",
+    "list all disks and partitions (safe, read-only)"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo fdisk -l",
+    "see every disk's partitions"
+   ]
+  ],
+  "danger": "Writing (w) a wrong partition table can make a disk's data unreachable. Back up and double-check /dev/sdX with lsblk.",
+  "keywords": [
+   "partition",
+   "format disk"
+  ],
+  "aliases": [
+   "parted",
+   "gdisk",
+   "cfdisk"
+  ],
+  "see": [
+   "lsblk",
+   "mkfs"
+  ]
+ },
+ {
+  "name": "file",
+  "category": "Files and folders",
+  "summary": "tell what kind of file something is",
+  "usage": "file name...",
+  "options": [
+   [
+    "-i",
+    "show the MIME type"
+   ],
+   [
+    "-L",
+    "follow links"
+   ]
+  ],
+  "examples": [
+   [
+    "file download.bin",
+    "is it a zip, an image, a program?"
+   ],
+   [
+    "file ./app",
+    "which CPU a program is built for"
+   ]
+  ],
+  "keywords": [
+   "file type"
+  ],
+  "see": [
+   "stat"
+  ]
+ },
+ {
+  "name": "find",
+  "category": "Search",
+  "summary": "search for files by name, size, date, type and more",
+  "usage": "find [where] [tests] [actions]",
+  "options": [
+   [
+    "-name 'x'",
+    "name matches (use quotes for * patterns)"
+   ],
+   [
+    "-iname 'x'",
+    "same, ignoring upper/lower case"
+   ],
+   [
+    "-type f|d|l",
+    "only files, folders or links"
+   ],
+   [
+    "-size +100M",
+    "bigger than 100 MB (k, M, G; - means smaller)"
+   ],
+   [
+    "-mtime -7",
+    "changed in the last 7 days (+7 = older than 7 days)"
+   ],
+   [
+    "-mmin -30",
+    "changed in the last 30 minutes"
+   ],
+   [
+    "-user NAME",
+    "owned by this user"
+   ],
+   [
+    "-perm -o+w",
+    "files anyone can write"
+   ],
+   [
+    "-maxdepth N",
+    "do not go deeper than N levels"
+   ],
+   [
+    "-empty",
+    "empty files or folders"
+   ],
+   [
+    "-delete",
+    "delete what it finds (test without it first!)"
+   ],
+   [
+    "-exec cmd {} +",
+    "run a command on what it finds"
+   ],
+   [
+    "-print0",
+    "separate names with a null byte, for xargs -0"
+   ],
+   [
+    "-xdev",
+    "stay on this filesystem"
+   ]
+  ],
+  "examples": [
+   [
+    "find ~ -iname '*invoice*'",
+    "find files with 'invoice' in the name"
+   ],
+   [
+    "find / -xdev -type f -size +500M 2>/dev/null",
+    "files bigger than 500 MB"
+   ],
+   [
+    "find /tmp -type f -mtime +10 -delete",
+    "delete files in /tmp older than 10 days"
+   ],
+   [
+    "find . -name '*.sh' -exec chmod +x {} +",
+    "make all .sh files runnable"
+   ]
+  ],
+  "keywords": [
+   "search files",
+   "locate file",
+   "find by name",
+   "find large files"
+  ],
+  "see": [
+   "locate",
+   "grep",
+   "xargs"
+  ]
+ },
+ {
+  "name": "firewall-cmd",
+  "category": "Security",
+  "summary": "firewalld firewall (Red Hat, Fedora, Rocky, openSUSE)",
+  "usage": "sudo firewall-cmd [options]",
+  "options": [
+   [
+    "--state",
+    "running?"
+   ],
+   [
+    "--list-all",
+    "current rules"
+   ],
+   [
+    "--add-service=http",
+    "allow a known service"
+   ],
+   [
+    "--add-port=8080/tcp",
+    "allow a port"
+   ],
+   [
+    "--remove-port=8080/tcp",
+    "remove it"
+   ],
+   [
+    "--permanent",
+    "keep after reboot (then --reload)"
+   ],
+   [
+    "--reload",
+    "apply permanent rules"
+   ],
+   [
+    "--get-services",
+    "known service names"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo firewall-cmd --add-service=https --permanent && sudo firewall-cmd --reload",
+    "open HTTPS for good"
+   ]
+  ],
+  "keywords": [
+   "firewall",
+   "open port",
+   "firewalld"
+  ],
+  "see": [
+   "ufw"
+  ]
+ },
+ {
+  "name": "flatpak",
+  "category": "Packages",
+  "summary": "install sandboxed apps from Flathub",
+  "usage": "flatpak [command]",
+  "subcommands": [
+   [
+    "install flathub ID",
+    "install"
+   ],
+   [
+    "uninstall",
+    "remove"
+   ],
+   [
+    "list",
+    "installed apps"
+   ],
+   [
+    "update",
+    "update all"
+   ],
+   [
+    "run ID",
+    "start an app"
+   ],
+   [
+    "uninstall --unused",
+    "remove unused runtimes (frees space)"
+   ]
+  ],
+  "options": [],
+  "examples": [
+   [
+    "flatpak install flathub org.videolan.VLC",
+    "install VLC"
+   ],
+   [
+    "flatpak uninstall --unused",
+    "free space"
+   ]
+  ],
+  "keywords": [
+   "flathub",
+   "install app"
+  ],
+  "see": [
+   "snap"
+  ]
+ },
+ {
+  "name": "free",
+  "category": "Memory",
+  "summary": "show used and free memory",
+  "usage": "free [options]",
+  "about": "Look at the 'available' column, not 'free'. Linux uses spare RAM as cache, which is normal and is given back when needed.",
+  "options": [
+   [
+    "-h",
+    "readable sizes"
+   ],
+   [
+    "-s N",
+    "repeat every N seconds"
+   ],
+   [
+    "-t",
+    "add a total line"
+   ]
+  ],
+  "examples": [
+   [
+    "free -h",
+    "how much RAM is left?"
+   ]
+  ],
+  "keywords": [
+   "memory",
+   "ram usage",
+   "free memory"
+  ],
+  "see": [
+   "top",
+   "vmstat"
+  ]
+ },
+ {
+  "name": "fsck",
+  "category": "Disks",
+  "summary": "check and repair a filesystem",
+  "usage": "sudo fsck [options] /dev/sdXN",
+  "options": [
+   [
+    "-y",
+    "answer yes to all repairs"
+   ],
+   [
+    "-f",
+    "check even if it looks clean"
+   ],
+   [
+    "-n",
+    "only check, change nothing"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo umount /dev/sdb1 && sudo fsck -f /dev/sdb1",
+    "check a USB drive"
+   ]
+  ],
+  "danger": "Never run on a mounted filesystem; it can corrupt it. For the system disk, run from a live USB.",
+  "keywords": [
+   "repair disk",
+   "check disk",
+   "filesystem errors"
+  ],
+  "aliases": [
+   "e2fsck",
+   "xfs_repair"
+  ],
+  "see": [
+   "smartctl"
+  ]
+ },
+ {
+  "name": "fstab",
+  "category": "Disks",
+  "summary": "the file /etc/fstab: which disks mount at boot",
+  "usage": "UUID=xxxx  /mount/point  type  options  dump  pass",
+  "about": "One line per filesystem. Get UUIDs from 'lsblk -f'. Always test with 'sudo findmnt --verify' and 'sudo mount -a' before rebooting; a bad line can stop boot (use 'nofail' for optional disks).",
+  "options": [
+   [
+    "defaults",
+    "normal options"
+   ],
+   [
+    "nofail",
+    "do not stop boot if the disk is missing"
+   ],
+   [
+    "noatime",
+    "do not write access times (faster)"
+   ],
+   [
+    "ro",
+    "read-only"
+   ],
+   [
+    "0 2",
+    "dump off; check at boot after root (root uses 1)"
+   ]
+  ],
+  "examples": [
+   [
+    "UUID=1234-ABCD /data ext4 defaults,nofail 0 2",
+    "a data disk"
+   ],
+   [
+    "sudo findmnt --verify",
+    "check fstab for mistakes"
+   ]
+  ],
+  "keywords": [
+   "auto mount",
+   "mount at boot"
+  ],
+  "see": [
+   "mount",
+   "lsblk"
+  ]
+ },
+ {
+  "name": "getenforce",
+  "category": "Security",
+  "summary": "show the SELinux mode",
+  "usage": "getenforce | sestatus",
+  "options": [
+   [
+    "setenforce 0|1",
+    "permissive / enforcing until reboot (for testing only)"
+   ]
+  ],
+  "examples": [
+   [
+    "getenforce",
+    "Enforcing, Permissive or Disabled"
+   ],
+   [
+    "sestatus",
+    "full status"
+   ]
+  ],
+  "keywords": [
+   "selinux"
+  ],
+  "aliases": [
+   "sestatus",
+   "setenforce"
+  ],
+  "see": [
+   "restorecon",
+   "semanage"
+  ]
+ },
+ {
+  "name": "git",
+  "category": "Programming",
+  "summary": "version control for code",
+  "usage": "git [command]",
+  "subcommands": [
+   [
+    "clone URL",
+    "download a repository"
+   ],
+   [
+    "status",
+    "what changed"
+   ],
+   [
+    "add FILE",
+    "stage changes"
+   ],
+   [
+    "commit -m 'msg'",
+    "save a snapshot"
+   ],
+   [
+    "push",
+    "upload commits"
+   ],
+   [
+    "pull",
+    "download and merge new commits"
+   ],
+   [
+    "log --oneline",
+    "history"
+   ],
+   [
+    "diff",
+    "unstaged changes"
+   ],
+   [
+    "branch",
+    "list branches"
+   ],
+   [
+    "switch -c NAME",
+    "make and move to a branch"
+   ],
+   [
+    "stash",
+    "put changes aside"
+   ],
+   [
+    "restore FILE",
+    "throw away changes in a file"
+   ],
+   [
+    "remote -v",
+    "show remotes"
+   ]
+  ],
+  "options": [],
+  "examples": [
+   [
+    "git clone https://github.com/user/repo.git",
+    "get a project"
+   ],
+   [
+    "git add -A && git commit -m 'Fix bug' && git push",
+    "save and upload"
+   ]
+  ],
+  "keywords": [
+   "github",
+   "version control",
+   "repository"
+  ],
+  "see": [
+   "ssh-keygen"
+  ]
+ },
+ {
+  "name": "gpg",
+  "category": "Security",
+  "summary": "encrypt, sign and verify files",
+  "usage": "gpg [options] file",
+  "options": [
+   [
+    "-c FILE",
+    "encrypt with a password"
+   ],
+   [
+    "-d FILE.gpg",
+    "decrypt"
+   ],
+   [
+    "--verify SIG FILE",
+    "check a signature"
+   ],
+   [
+    "--full-generate-key",
+    "make a key pair"
+   ],
+   [
+    "--dearmor",
+    "convert a text key to binary (for apt keyrings)"
+   ]
+  ],
+  "examples": [
+   [
+    "gpg -c secrets.txt",
+    "makes secrets.txt.gpg protected by a password"
+   ],
+   [
+    "gpg --verify file.iso.sig file.iso",
+    "check a download is genuine"
+   ]
+  ],
+  "keywords": [
+   "encrypt",
+   "signature",
+   "verify download"
+  ],
+  "see": [
+   "sha256sum"
+  ]
+ },
+ {
+  "name": "grep",
+  "category": "Text",
+  "summary": "search inside files for lines that match text",
+  "usage": "grep [options] pattern [file...]",
+  "options": [
+   [
+    "-i",
+    "ignore upper/lower case"
+   ],
+   [
+    "-r",
+    "search all files in folders"
+   ],
+   [
+    "-n",
+    "show line numbers"
+   ],
+   [
+    "-v",
+    "show lines that do NOT match"
+   ],
+   [
+    "-l",
+    "only list file names that match"
+   ],
+   [
+    "-c",
+    "count matching lines"
+   ],
+   [
+    "-w",
+    "whole words only"
+   ],
+   [
+    "-E",
+    "extended patterns: a|b, (x)+"
+   ],
+   [
+    "-F",
+    "plain text, no pattern meaning"
+   ],
+   [
+    "-o",
+    "show only the matching part"
+   ],
+   [
+    "-A N / -B N / -C N",
+    "show N lines after / before / around each match"
+   ],
+   [
+    "--include='*.py'",
+    "only search these files (with -r)"
+   ]
+  ],
+  "examples": [
+   [
+    "grep -rn 'TODO' src/",
+    "find TODO in a project with line numbers"
+   ],
+   [
+    "grep -i error /var/log/syslog | tail",
+    "last error lines in the log"
+   ],
+   [
+    "ps aux | grep -v grep | grep nginx",
+    "is nginx running?"
+   ],
+   [
+    "grep -E 'fail|error' app.log",
+    "lines with either word"
+   ]
+  ],
+  "keywords": [
+   "search text",
+   "find in file",
+   "filter lines",
+   "pattern"
+  ],
+  "aliases": [
+   "egrep",
+   "fgrep"
+  ],
+  "see": [
+   "find",
+   "awk",
+   "sed"
+  ]
+ },
+ {
+  "name": "gzip",
+  "category": "Archives",
+  "summary": "compress single files (.gz)",
+  "usage": "gzip [options] file",
+  "options": [
+   [
+    "-d",
+    "decompress (same as gunzip)"
+   ],
+   [
+    "-k",
+    "keep the original"
+   ],
+   [
+    "-9",
+    "best compression"
+   ],
+   [
+    "-l",
+    "show compression ratio"
+   ]
+  ],
+  "examples": [
+   [
+    "gzip -k big.log",
+    "make big.log.gz and keep big.log"
+   ],
+   [
+    "zcat file.gz | less",
+    "read without unpacking"
+   ]
+  ],
+  "keywords": [
+   "compress",
+   "gz"
+  ],
+  "aliases": [
+   "gunzip",
+   "zcat",
+   "xz",
+   "bzip2",
+   "zstd"
+  ],
+  "see": [
+   "tar"
+  ]
+ },
+ {
+  "name": "head",
+  "category": "Text",
+  "summary": "show the first lines of a file",
+  "usage": "head [-n N] file",
+  "options": [
+   [
+    "-n N",
+    "first N lines (default 10)"
+   ],
+   [
+    "-n -N",
+    "everything except the last N lines"
+   ],
+   [
+    "-c N",
+    "first N bytes"
+   ]
+  ],
+  "examples": [
+   [
+    "head -n 20 data.csv",
+    "first 20 lines"
+   ]
+  ],
+  "keywords": [
+   "first lines",
+   "top of file"
+  ],
+  "see": [
+   "tail"
+  ]
+ },
+ {
+  "name": "history",
+  "category": "Shell",
+  "summary": "list commands you typed before",
+  "usage": "history [N]",
+  "about": "!123 runs command number 123, !! the last one, Ctrl+R searches as you type.",
+  "options": [
+   [
+    "-c",
+    "clear this session's history"
+   ],
+   [
+    "-d N",
+    "delete entry N"
+   ]
+  ],
+  "examples": [
+   [
+    "history | grep ssh",
+    "which ssh commands did I use?"
+   ]
+  ],
+  "keywords": [
+   "previous commands",
+   "past commands"
+  ],
+  "see": []
+ },
+ {
+  "name": "hostname",
+  "category": "System info",
+  "summary": "show or change the computer's name",
+  "usage": "hostname | sudo hostnamectl set-hostname NAME",
+  "options": [
+   [
+    "-I",
+    "all IP addresses of this machine"
+   ],
+   [
+    "-f",
+    "full name with domain"
+   ]
+  ],
+  "examples": [
+   [
+    "hostname -I",
+    "my IP addresses"
+   ],
+   [
+    "sudo hostnamectl set-hostname web01",
+    "rename the machine"
+   ]
+  ],
+  "keywords": [
+   "computer name",
+   "rename computer"
+  ],
+  "see": [
+   "ip"
+  ]
+ },
+ {
+  "name": "htop",
+  "category": "Processes",
+  "summary": "a friendlier, colourful top",
+  "usage": "htop [options]",
+  "about": "F3 search, F4 filter, F5 tree, F6 sort, F9 kill, F10 quit. Mouse works too.",
+  "options": [
+   [
+    "-u USER",
+    "only one user"
+   ],
+   [
+    "-t",
+    "tree view"
+   ],
+   [
+    "-s COLUMN",
+    "sort by a column"
+   ]
+  ],
+  "examples": [
+   [
+    "htop",
+    "interactive process viewer"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install htop",
+   "rhel": "sudo dnf install htop",
+   "arch": "sudo pacman -S htop",
+   "suse": "sudo zypper install htop"
+  },
+  "keywords": [
+   "task manager",
+   "process viewer"
+  ],
+  "aliases": [
+   "btop"
+  ],
+  "see": [
+   "top"
+  ]
+ },
+ {
+  "name": "id",
+  "category": "Users",
+  "summary": "show a user's id and groups",
+  "usage": "id [user]",
+  "options": [
+   [
+    "-u",
+    "user id only"
+   ],
+   [
+    "-g",
+    "main group id"
+   ],
+   [
+    "-Gn",
+    "all group names"
+   ]
+  ],
+  "examples": [
+   [
+    "id",
+    "who am I and which groups am I in?"
+   ],
+   [
+    "id www-data",
+    "groups of the web user"
+   ]
+  ],
+  "keywords": [
+   "user id",
+   "groups",
+   "uid"
+  ],
+  "aliases": [
+   "groups"
+  ],
+  "see": [
+   "whoami",
+   "usermod"
+  ]
+ },
+ {
+  "name": "iostat",
+  "category": "Disks",
+  "summary": "disk activity and CPU waiting on disk",
+  "usage": "iostat [-x] [delay] [count]",
+  "options": [
+   [
+    "-x",
+    "extended stats (%util near 100 = disk is the bottleneck)"
+   ],
+   [
+    "-h",
+    "readable"
+   ]
+  ],
+  "examples": [
+   [
+    "iostat -xh 2 5",
+    "is the disk overloaded?"
+   ],
+   [
+    "sudo iotop",
+    "which process uses the disk most"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install sysstat iotop",
+   "rhel": "sudo dnf install sysstat iotop",
+   "arch": "sudo pacman -S sysstat iotop",
+   "suse": "sudo zypper install sysstat iotop"
+  },
+  "keywords": [
+   "disk activity",
+   "slow disk",
+   "io"
+  ],
+  "aliases": [
+   "iotop"
+  ],
+  "see": [
+   "vmstat"
+  ]
+ },
+ {
+  "name": "ip",
+  "category": "Network",
+  "summary": "show and change network addresses, links and routes",
+  "usage": "ip [object] [command]",
+  "subcommands": [
+   [
+    "addr",
+    "IP addresses of each interface (ip a)"
+   ],
+   [
+    "-br addr",
+    "short one-line view"
+   ],
+   [
+    "link",
+    "interfaces and up/down state"
+   ],
+   [
+    "route",
+    "routing table and gateway"
+   ],
+   [
+    "neigh",
+    "neighbours (ARP table)"
+   ],
+   [
+    "link set DEV up",
+    "turn an interface on"
+   ]
+  ],
+  "options": [
+   [
+    "-4 / -6",
+    "only IPv4 / IPv6"
+   ],
+   [
+    "-c",
+    "colour"
+   ]
+  ],
+  "examples": [
+   [
+    "ip -br a",
+    "my IP addresses"
+   ],
+   [
+    "ip route | grep default",
+    "my gateway"
+   ],
+   [
+    "curl -s ifconfig.me",
+    "my public internet IP (needs internet)"
+   ]
+  ],
+  "keywords": [
+   "ip address",
+   "network interface",
+   "gateway",
+   "route",
+   "my ip"
+  ],
+  "aliases": [
+   "ifconfig",
+   "route"
+  ],
+  "see": [
+   "nmcli",
+   "ss"
+  ]
+ },
+ {
+  "name": "jobs",
+  "category": "Processes",
+  "summary": "manage programs started from this terminal",
+  "usage": "jobs | fg | bg | command &",
+  "options": [
+   [
+    "command &",
+    "start in the background"
+   ],
+   [
+    "Ctrl+Z",
+    "pause the running program"
+   ],
+   [
+    "bg",
+    "continue it in the background"
+   ],
+   [
+    "fg",
+    "bring it back to the front"
+   ],
+   [
+    "disown",
+    "let it keep running after you close the terminal"
+   ]
+  ],
+  "examples": [
+   [
+    "long-task &",
+    "run in the background"
+   ],
+   [
+    "jobs -l",
+    "list them"
+   ]
+  ],
+  "keywords": [
+   "background",
+   "foreground"
+  ],
+  "aliases": [
+   "fg",
+   "bg",
+   "disown"
+  ],
+  "see": [
+   "nohup",
+   "tmux"
+  ]
+ },
+ {
+  "name": "journalctl",
+  "category": "Logs",
+  "summary": "read the system log (systemd journal)",
+  "usage": "journalctl [options]",
+  "options": [
+   [
+    "-u NAME",
+    "only this service"
+   ],
+   [
+    "-b",
+    "only since the last boot (-b -1 = previous boot)"
+   ],
+   [
+    "-f",
+    "follow new lines"
+   ],
+   [
+    "-e",
+    "jump to the end"
+   ],
+   [
+    "-n N",
+    "last N lines"
+   ],
+   [
+    "-p err",
+    "only errors and worse"
+   ],
+   [
+    "-k",
+    "kernel messages only"
+   ],
+   [
+    "--since '1 hour ago'",
+    "time filter (also --until)"
+   ],
+   [
+    "-x",
+    "add explanations"
+   ],
+   [
+    "--disk-usage",
+    "how big the journal is"
+   ],
+   [
+    "--vacuum-size=200M",
+    "shrink the journal to 200 MB"
+   ],
+   [
+    "--vacuum-time=7d",
+    "delete logs older than 7 days"
+   ],
+   [
+    "-o short-iso",
+    "ISO dates"
+   ]
+  ],
+  "examples": [
+   [
+    "journalctl -u nginx -b --no-pager | tail -50",
+    "why did nginx fail?"
+   ],
+   [
+    "journalctl -p err -b",
+    "all errors since boot"
+   ],
+   [
+    "journalctl -f",
+    "watch everything live"
+   ],
+   [
+    "sudo journalctl --vacuum-size=200M",
+    "free disk space used by logs"
+   ]
+  ],
+  "keywords": [
+   "logs",
+   "system log",
+   "journal",
+   "errors",
+   "boot log"
+  ],
+  "see": [
+   "dmesg",
+   "systemctl",
+   "tail"
+  ]
+ },
+ {
+  "name": "kill",
+  "category": "Processes",
+  "summary": "send a signal to a process (usually to stop it)",
+  "usage": "kill [-signal] PID...",
+  "options": [
+   [
+    "(none)",
+    "SIGTERM 15: ask nicely to stop"
+   ],
+   [
+    "-9",
+    "SIGKILL: stop at once, no cleanup (last resort)"
+   ],
+   [
+    "-HUP",
+    "reload config (many services)"
+   ],
+   [
+    "-STOP / -CONT",
+    "pause / continue"
+   ],
+   [
+    "-l",
+    "list signals"
+   ]
+  ],
+  "examples": [
+   [
+    "kill 1234",
+    "ask process 1234 to stop"
+   ],
+   [
+    "kill -9 1234",
+    "force it if it ignores you"
+   ]
+  ],
+  "danger": "kill -9 -1 kills every process you own (as root: almost everything).",
+  "keywords": [
+   "stop process",
+   "end task",
+   "terminate"
+  ],
+  "see": [
+   "pkill",
+   "killall",
+   "ps"
+  ]
+ },
+ {
+  "name": "last",
+  "category": "Users",
+  "summary": "show past logins and reboots",
+  "usage": "last [options] [user]",
+  "options": [
+   [
+    "-n N",
+    "last N entries"
+   ],
+   [
+    "reboot",
+    "only reboots"
+   ],
+   [
+    "-x",
+    "also shutdowns"
+   ],
+   [
+    "-F",
+    "full dates"
+   ]
+  ],
+  "examples": [
+   [
+    "last -n 20",
+    "recent logins"
+   ],
+   [
+    "last reboot",
+    "when did the machine restart?"
+   ],
+   [
+    "sudo lastb | head",
+    "failed login attempts"
+   ]
+  ],
+  "keywords": [
+   "login history",
+   "reboot history"
+  ],
+  "aliases": [
+   "lastb",
+   "lastlog"
+  ],
+  "see": [
+   "who",
+   "journalctl"
+  ]
+ },
+ {
+  "name": "ldd",
+  "category": "Programming",
+  "summary": "list the shared libraries a program needs",
+  "usage": "ldd /path/to/program",
+  "options": [
+   [
+    "(no options)",
+    "prints each library and where it was found; 'not found' = missing"
+   ]
+  ],
+  "examples": [
+   [
+    "ldd ./app | grep 'not found'",
+    "which libraries are missing?"
+   ],
+   [
+    "sudo ldconfig",
+    "refresh the library cache after adding a folder in /etc/ld.so.conf.d"
+   ]
+  ],
+  "danger": "Do not run ldd on programs you do not trust; it can run their code. Use 'objdump -p FILE | grep NEEDED' instead.",
+  "keywords": [
+   "shared library",
+   "missing library",
+   ".so"
+  ],
+  "aliases": [
+   "ldconfig"
+  ],
+  "see": [
+   "file"
+  ]
+ },
+ {
+  "name": "less",
+  "category": "Text",
+  "summary": "read long files one screen at a time",
+  "usage": "less [options] file",
+  "about": "Keys: Space/PageDown next page, b back, /word search, n next match, G end, g start, F follow new lines, q quit.",
+  "options": [
+   [
+    "-N",
+    "show line numbers"
+   ],
+   [
+    "-S",
+    "do not wrap long lines"
+   ],
+   [
+    "-R",
+    "show colours"
+   ],
+   [
+    "+F",
+    "follow the file like tail -f"
+   ],
+   [
+    "-i",
+    "searches ignore case"
+   ]
+  ],
+  "examples": [
+   [
+    "less /var/log/syslog",
+    "read the system log"
+   ],
+   [
+    "journalctl | less",
+    "page through any output"
+   ]
+  ],
+  "keywords": [
+   "view file",
+   "pager",
+   "scroll"
+  ],
+  "aliases": [
+   "more"
+  ],
+  "see": [
+   "cat",
+   "tail"
+  ]
+ },
+ {
+  "name": "ln",
+  "category": "Files and folders",
+  "summary": "make links (shortcuts) to files",
+  "usage": "ln [-s] target linkname",
+  "options": [
+   [
+    "-s",
+    "symbolic link (a shortcut, can point to folders and other disks)"
+   ],
+   [
+    "-f",
+    "replace an existing link"
+   ],
+   [
+    "-n",
+    "treat a link to a folder as a normal file (use with -f)"
+   ],
+   [
+    "-r",
+    "make a relative symbolic link"
+   ]
+  ],
+  "examples": [
+   [
+    "ln -s /opt/app/bin/tool ~/.local/bin/tool",
+    "make a program reachable from PATH"
+   ],
+   [
+    "ln -sfn /srv/release-2 /srv/current",
+    "point an existing link somewhere new"
+   ]
+  ],
+  "keywords": [
+   "symlink",
+   "shortcut",
+   "link",
+   "soft link",
+   "hard link"
+  ],
+  "see": [
+   "readlink"
+  ]
+ },
+ {
+  "name": "localectl",
+  "category": "System info",
+  "summary": "system language and keyboard layout",
+  "usage": "localectl [command]",
+  "subcommands": [
+   [
+    "status",
+    "current settings"
+   ],
+   [
+    "set-locale LANG=en_US.UTF-8",
+    "set system language"
+   ],
+   [
+    "set-keymap us",
+    "console keyboard"
+   ],
+   [
+    "set-x11-keymap us",
+    "desktop keyboard"
+   ]
+  ],
+  "options": [],
+  "examples": [
+   [
+    "localectl status",
+    "language and keyboard"
+   ]
+  ],
+  "keywords": [
+   "language",
+   "keyboard",
+   "locale"
+  ],
+  "aliases": [
+   "locale"
+  ],
+  "see": []
+ },
+ {
+  "name": "locate",
+  "category": "Search",
+  "summary": "find files by name very fast using a prepared index",
+  "usage": "locate [options] pattern",
+  "about": "Uses a database built by 'updatedb' (usually daily), so files made today may be missing until you run sudo updatedb.",
+  "options": [
+   [
+    "-i",
+    "ignore case"
+   ],
+   [
+    "-c",
+    "only count matches"
+   ],
+   [
+    "-l N",
+    "show only N results"
+   ],
+   [
+    "-e",
+    "only files that still exist"
+   ]
+  ],
+  "examples": [
+   [
+    "locate -i nginx.conf",
+    "where is nginx.conf?"
+   ],
+   [
+    "sudo updatedb",
+    "refresh the index"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install plocate",
+   "rhel": "sudo dnf install mlocate",
+   "arch": "sudo pacman -S plocate",
+   "suse": "sudo zypper install mlocate"
+  },
+  "keywords": [
+   "search files",
+   "fast find"
+  ],
+  "aliases": [
+   "plocate",
+   "mlocate",
+   "updatedb"
+  ],
+  "see": [
+   "find"
+  ]
+ },
+ {
+  "name": "ls",
+  "category": "Files and folders",
+  "summary": "list the files in a folder",
+  "usage": "ls [options] [path...]",
+  "options": [
+   [
+    "-l",
+    "long list: permissions, owner, size, date"
+   ],
+   [
+    "-a",
+    "also show hidden files (names starting with .)"
+   ],
+   [
+    "-h",
+    "sizes like 4.0K, 12M instead of bytes (use with -l)"
+   ],
+   [
+    "-t",
+    "newest first"
+   ],
+   [
+    "-r",
+    "reverse the order"
+   ],
+   [
+    "-S",
+    "biggest first"
+   ],
+   [
+    "-R",
+    "go into every sub-folder"
+   ],
+   [
+    "-d",
+    "show the folder itself, not what is inside"
+   ],
+   [
+    "-1",
+    "one name per line"
+   ],
+   [
+    "-i",
+    "show inode numbers"
+   ],
+   [
+    "--color=auto",
+    "colour by file type"
+   ]
+  ],
+  "examples": [
+   [
+    "ls -lah",
+    "everything here with readable sizes"
+   ],
+   [
+    "ls -lt | head",
+    "the 10 most recently changed files"
+   ],
+   [
+    "ls -lS ~/Downloads",
+    "Downloads, biggest first"
+   ]
+  ],
+  "keywords": [
+   "list",
+   "show files",
+   "directory contents",
+   "dir"
+  ],
+  "aliases": [
+   "dir",
+   "ll"
+  ],
+  "see": [
+   "tree",
+   "find",
+   "stat"
+  ]
+ },
+ {
+  "name": "lsattr",
+  "category": "Permissions",
+  "summary": "show special file flags (like immutable)",
+  "usage": "lsattr [file]",
+  "options": [
+   [
+    "-d",
+    "flags of the folder itself"
+   ],
+   [
+    "-R",
+    "recursive"
+   ]
+  ],
+  "examples": [
+   [
+    "lsattr /etc/resolv.conf",
+    "an 'i' means nobody, not even root, can change it"
+   ]
+  ],
+  "keywords": [
+   "immutable",
+   "attributes"
+  ],
+  "see": [
+   "chattr"
+  ]
+ },
+ {
+  "name": "lsblk",
+  "category": "Disks",
+  "summary": "list disks and partitions as a tree",
+  "usage": "lsblk [options]",
+  "options": [
+   [
+    "-f",
+    "filesystem type, label, UUID and mount point"
+   ],
+   [
+    "-o NAME,SIZE,TYPE,MOUNTPOINTS",
+    "choose columns"
+   ],
+   [
+    "-d",
+    "only whole disks"
+   ],
+   [
+    "-p",
+    "full /dev paths"
+   ]
+  ],
+  "examples": [
+   [
+    "lsblk -f",
+    "what disks do I have and where are they mounted?"
+   ]
+  ],
+  "keywords": [
+   "disks",
+   "partitions",
+   "drives",
+   "usb drive"
+  ],
+  "see": [
+   "blkid",
+   "fdisk",
+   "df"
+  ]
+ },
+ {
+  "name": "lscpu",
+  "category": "System info",
+  "summary": "CPU details",
+  "usage": "lscpu",
+  "options": [
+   [
+    "-e",
+    "one line per CPU"
+   ]
+  ],
+  "examples": [
+   [
+    "lscpu",
+    "model, cores, threads, virtualization support"
+   ],
+   [
+    "nproc",
+    "just the number of CPUs"
+   ]
+  ],
+  "keywords": [
+   "cpu info",
+   "processor",
+   "cores"
+  ],
+  "aliases": [
+   "nproc"
+  ],
+  "see": [
+   "lshw"
+  ]
+ },
+ {
+  "name": "lsof",
+  "category": "Network",
+  "summary": "list open files, and which program uses a file or port",
+  "usage": "sudo lsof [options]",
+  "options": [
+   [
+    "-i :PORT",
+    "who uses this port"
+   ],
+   [
+    "-i",
+    "all network files"
+   ],
+   [
+    "-p PID",
+    "files opened by a process"
+   ],
+   [
+    "-u USER",
+    "files opened by a user"
+   ],
+   [
+    "+D DIR",
+    "files open under a folder"
+   ],
+   [
+    "+L1",
+    "deleted files still held open (hidden disk usage)"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo lsof -i :8080",
+    "who has port 8080?"
+   ],
+   [
+    "sudo lsof +L1",
+    "find deleted files still using space"
+   ]
+  ],
+  "keywords": [
+   "open files",
+   "port in use",
+   "device busy"
+  ],
+  "aliases": [
+   "fuser"
+  ],
+  "see": [
+   "ss"
+  ]
+ },
+ {
+  "name": "lspci",
+  "category": "System info",
+  "summary": "list PCI devices (graphics, network, sound cards)",
+  "usage": "lspci [options]",
+  "options": [
+   [
+    "-k",
+    "show which driver each device uses"
+   ],
+   [
+    "-nn",
+    "show vendor:device IDs (to search for drivers)"
+   ],
+   [
+    "-v",
+    "more detail"
+   ]
+  ],
+  "examples": [
+   [
+    "lspci -k | grep -A3 -iE 'vga|net'",
+    "graphics and network cards with their drivers"
+   ]
+  ],
+  "keywords": [
+   "hardware",
+   "graphics card",
+   "network card",
+   "driver"
+  ],
+  "aliases": [
+   "lsusb",
+   "lshw",
+   "inxi"
+  ],
+  "see": [
+   "lsusb",
+   "dmesg"
+  ]
+ },
+ {
+  "name": "lsusb",
+  "category": "System info",
+  "summary": "list USB devices",
+  "usage": "lsusb [-v] [-t]",
+  "options": [
+   [
+    "-t",
+    "as a tree"
+   ],
+   [
+    "-v",
+    "lots of detail"
+   ]
+  ],
+  "examples": [
+   [
+    "lsusb",
+    "is my USB device detected?"
+   ]
+  ],
+  "keywords": [
+   "usb devices",
+   "hardware"
+  ],
+  "see": [
+   "dmesg",
+   "lspci"
+  ]
+ },
+ {
+  "name": "make",
+  "category": "Programming",
+  "summary": "build a program from source using a Makefile",
+  "usage": "make [target]",
+  "options": [
+   [
+    "-j N",
+    "use N CPUs (e.g. -j$(nproc))"
+   ],
+   [
+    "-n",
+    "show what would run"
+   ],
+   [
+    "-C DIR",
+    "run in DIR"
+   ]
+  ],
+  "examples": [
+   [
+    "./configure && make -j$(nproc) && sudo make install",
+    "classic build from source"
+   ]
+  ],
+  "keywords": [
+   "compile",
+   "build from source"
+  ],
+  "aliases": [
+   "gcc",
+   "cmake"
+  ],
+  "see": []
+ },
+ {
+  "name": "man",
+  "category": "Shell",
+  "summary": "the built-in manual for commands",
+  "usage": "man [section] command",
+  "about": "Inside: /word search, n next, q quit. 'man -k word' searches all manuals.",
+  "options": [
+   [
+    "-k WORD",
+    "find manuals about a word (apropos)"
+   ],
+   [
+    "5 NAME",
+    "section 5: file formats, e.g. man 5 fstab"
+   ]
+  ],
+  "examples": [
+   [
+    "man tar",
+    "the tar manual"
+   ],
+   [
+    "man -k partition",
+    "which commands deal with partitions?"
+   ],
+   [
+    "tar --help",
+    "a shorter summary for most commands"
+   ]
+  ],
+  "keywords": [
+   "manual",
+   "help",
+   "documentation"
+  ],
+  "aliases": [
+   "apropos",
+   "info",
+   "tldr"
+  ],
+  "see": []
+ },
+ {
+  "name": "mkdir",
+  "category": "Files and folders",
+  "summary": "make new folders",
+  "usage": "mkdir [options] folder...",
+  "options": [
+   [
+    "-p",
+    "make parent folders too, and do not complain if it exists"
+   ],
+   [
+    "-m MODE",
+    "set permissions, e.g. -m 700"
+   ],
+   [
+    "-v",
+    "say what was made"
+   ]
+  ],
+  "examples": [
+   [
+    "mkdir -p projects/site/css",
+    "make the whole path at once"
+   ],
+   [
+    "mkdir -m 700 private",
+    "a folder only you can open"
+   ]
+  ],
+  "keywords": [
+   "create folder",
+   "new directory",
+   "make directory"
+  ],
+  "see": [
+   "rmdir",
+   "cd"
+  ]
+ },
+ {
+  "name": "mkfs",
+  "category": "Disks",
+  "summary": "format a partition with a filesystem",
+  "usage": "sudo mkfs.TYPE [options] /dev/sdXN",
+  "options": [
+   [
+    "mkfs.ext4",
+    "Linux standard"
+   ],
+   [
+    "mkfs.xfs",
+    "default on Red Hat"
+   ],
+   [
+    "mkfs.vfat -F 32",
+    "FAT32, works everywhere, max 4 GB per file"
+   ],
+   [
+    "mkfs.exfat",
+    "for USB sticks shared with Windows/Mac"
+   ],
+   [
+    "-L NAME",
+    "set a label"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo mkfs.ext4 -L data /dev/sdb1",
+    "format a new data partition"
+   ]
+  ],
+  "danger": "Erases everything on the partition instantly. Check the device name with lsblk first.",
+  "keywords": [
+   "format",
+   "filesystem",
+   "format usb"
+  ],
+  "see": [
+   "lsblk",
+   "fdisk"
+  ]
+ },
+ {
+  "name": "mount",
+  "category": "Disks",
+  "summary": "attach a filesystem to a folder",
+  "usage": "sudo mount [options] device folder",
+  "options": [
+   [
+    "(no args)",
+    "list everything mounted"
+   ],
+   [
+    "-t TYPE",
+    "filesystem type (ext4, ntfs, vfat, exfat...)"
+   ],
+   [
+    "-o ro",
+    "read-only"
+   ],
+   [
+    "-o remount,rw",
+    "make a mounted filesystem writable"
+   ],
+   [
+    "-o loop",
+    "mount an image file (.iso)"
+   ],
+   [
+    "-a",
+    "mount everything in /etc/fstab (good test after editing it)"
+   ],
+   [
+    "-o uid=1000,gid=1000",
+    "owner for FAT/NTFS drives"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo mount /dev/sdb1 /mnt",
+    "mount a USB partition"
+   ],
+   [
+    "sudo mount -o loop disk.iso /mnt",
+    "look inside an ISO"
+   ],
+   [
+    "findmnt",
+    "nicer list of mounts"
+   ]
+  ],
+  "keywords": [
+   "mount drive",
+   "usb",
+   "attach disk"
+  ],
+  "aliases": [
+   "findmnt"
+  ],
+  "see": [
+   "umount",
+   "lsblk",
+   "fstab"
+  ]
+ },
+ {
+  "name": "mv",
+  "category": "Files and folders",
+  "summary": "move or rename files and folders",
+  "usage": "mv [options] source... destination",
+  "options": [
+   [
+    "-i",
+    "ask before overwriting"
+   ],
+   [
+    "-n",
+    "never overwrite"
+   ],
+   [
+    "-v",
+    "show what moved"
+   ],
+   [
+    "-u",
+    "move only when the source is newer"
+   ],
+   [
+    "-t DIR",
+    "move everything into DIR (handy with xargs)"
+   ]
+  ],
+  "examples": [
+   [
+    "mv old.txt new.txt",
+    "rename a file"
+   ],
+   [
+    "mv *.log /tmp/logs/",
+    "move all .log files"
+   ],
+   [
+    "mv -i draft.md ~/Documents/",
+    "move, asking before replacing"
+   ]
+  ],
+  "keywords": [
+   "move",
+   "rename"
+  ],
+  "see": [
+   "cp"
+  ]
+ },
+ {
+  "name": "nano",
+  "category": "Text",
+  "summary": "a simple text editor in the terminal",
+  "usage": "nano [options] file",
+  "about": "Keys are shown at the bottom (^ means Ctrl): Ctrl+O save, Ctrl+X exit, Ctrl+W search, Ctrl+K cut line, Ctrl+U paste, Alt+U undo.",
+  "options": [
+   [
+    "-l",
+    "show line numbers"
+   ],
+   [
+    "-B",
+    "save a backup"
+   ],
+   [
+    "+N",
+    "open at line N"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo nano /etc/hosts",
+    "edit a system file"
+   ],
+   [
+    "nano +25 script.sh",
+    "jump to line 25"
+   ]
+  ],
+  "keywords": [
+   "edit file",
+   "text editor",
+   "easy editor"
+  ],
+  "see": [
+   "vim"
+  ]
+ },
+ {
+  "name": "nc",
+  "category": "Network",
+  "summary": "netcat: test ports and send raw data",
+  "usage": "nc [options] host port",
+  "options": [
+   [
+    "-z",
+    "only test if the port is open"
+   ],
+   [
+    "-v",
+    "say what happened"
+   ],
+   [
+    "-w N",
+    "timeout seconds"
+   ],
+   [
+    "-l PORT",
+    "listen on a port"
+   ],
+   [
+    "-u",
+    "UDP"
+   ]
+  ],
+  "examples": [
+   [
+    "nc -zv example.com 443",
+    "is port 443 open?"
+   ],
+   [
+    "nc -l 9000",
+    "listen for a test connection"
+   ]
+  ],
+  "keywords": [
+   "port test",
+   "port open",
+   "netcat"
+  ],
+  "aliases": [
+   "netcat",
+   "ncat",
+   "telnet"
+  ],
+  "see": [
+   "ss"
+  ]
+ },
+ {
+  "name": "ncdu",
+  "category": "Disks",
+  "summary": "interactive disk usage browser",
+  "usage": "ncdu [options] [path]",
+  "about": "Arrows move, Enter opens a folder, d deletes (asks first), q quits.",
+  "options": [
+   [
+    "-x",
+    "stay on one filesystem"
+   ],
+   [
+    "--exclude PATTERN",
+    "skip paths"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo ncdu -x /",
+    "find what fills the system disk"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install ncdu",
+   "rhel": "sudo dnf install ncdu",
+   "arch": "sudo pacman -S ncdu",
+   "suse": "sudo zypper install ncdu"
+  },
+  "keywords": [
+   "disk usage",
+   "space",
+   "big files"
+  ],
+  "see": [
+   "du",
+   "df"
+  ]
+ },
+ {
+  "name": "nft",
+  "category": "Security",
+  "summary": "nftables: the low-level Linux firewall",
+  "usage": "sudo nft [command]",
+  "options": [
+   [
+    "list ruleset",
+    "show all rules"
+   ],
+   [
+    "-a",
+    "show rule handles (to delete)"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo nft list ruleset",
+    "see every firewall rule"
+   ]
+  ],
+  "danger": "'flush ruleset' removes all rules; on a server with a default-drop policy elsewhere this can cut access.",
+  "keywords": [
+   "firewall",
+   "nftables"
+  ],
+  "aliases": [
+   "iptables"
+  ],
+  "see": [
+   "ufw",
+   "firewall-cmd"
+  ]
+ },
+ {
+  "name": "nginx",
+  "category": "Services",
+  "summary": "web server and reverse proxy",
+  "usage": "sudo nginx [-t | -s reload]",
+  "options": [
+   [
+    "-t",
+    "test the configuration and show the bad file:line"
+   ],
+   [
+    "-T",
+    "test and print the whole config"
+   ],
+   [
+    "-s reload",
+    "reload config (or: systemctl reload nginx)"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo nginx -t && sudo systemctl reload nginx",
+    "apply config changes safely"
+   ],
+   [
+    "sudo tail -f /var/log/nginx/error.log",
+    "watch errors"
+   ]
+  ],
+  "keywords": [
+   "web server",
+   "reverse proxy",
+   "website"
+  ],
+  "aliases": [
+   "apache2",
+   "httpd",
+   "apachectl"
+  ],
+  "see": [
+   "systemctl",
+   "ss"
+  ]
+ },
+ {
+  "name": "nice",
+  "category": "Processes",
+  "summary": "start a program with lower (or higher) priority",
+  "usage": "nice -n N command",
+  "options": [
+   [
+    "-n 19",
+    "lowest priority: polite background job"
+   ],
+   [
+    "-n -5",
+    "higher priority (needs root)"
+   ]
+  ],
+  "examples": [
+   [
+    "nice -n 19 tar -czf backup.tgz /home",
+    "backup without slowing the PC"
+   ],
+   [
+    "sudo renice -n 10 -p 1234",
+    "lower the priority of a running process"
+   ]
+  ],
+  "keywords": [
+   "priority",
+   "slow background"
+  ],
+  "aliases": [
+   "renice",
+   "ionice"
+  ],
+  "see": [
+   "top"
+  ]
+ },
+ {
+  "name": "nmcli",
+  "category": "Network",
+  "summary": "control NetworkManager: Wi-Fi, connections, DNS",
+  "usage": "nmcli [object] [command]",
+  "subcommands": [
+   [
+    "general status",
+    "overall state"
+   ],
+   [
+    "device",
+    "interfaces and status"
+   ],
+   [
+    "device wifi list",
+    "nearby Wi-Fi networks"
+   ],
+   [
+    "device wifi connect SSID password PASS",
+    "join a Wi-Fi network"
+   ],
+   [
+    "connection show",
+    "saved connections"
+   ],
+   [
+    "connection up NAME",
+    "connect"
+   ],
+   [
+    "connection down NAME",
+    "disconnect"
+   ],
+   [
+    "connection modify NAME ...",
+    "change settings, e.g. DNS or static IP"
+   ],
+   [
+    "radio wifi on|off",
+    "Wi-Fi on/off"
+   ]
+  ],
+  "options": [
+   [
+    "-p",
+    "pretty"
+   ],
+   [
+    "-t",
+    "plain, for scripts"
+   ]
+  ],
+  "examples": [
+   [
+    "nmcli dev wifi list",
+    "see Wi-Fi networks"
+   ],
+   [
+    "nmcli dev wifi connect 'MyWifi' --ask",
+    "connect (asks password)"
+   ],
+   [
+    "nmcli con mod 'Wired connection 1' ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns 1.1.1.1 ipv4.method manual && nmcli con up 'Wired connection 1'",
+    "set a static IP"
+   ]
+  ],
+  "keywords": [
+   "wifi",
+   "network",
+   "connect wifi",
+   "static ip",
+   "dns"
+  ],
+  "aliases": [
+   "nmtui"
+  ],
+  "see": [
+   "ip"
+  ]
+ },
+ {
+  "name": "nohup",
+  "category": "Processes",
+  "summary": "keep a program running after you log out",
+  "usage": "nohup command &",
+  "options": [],
+  "examples": [
+   [
+    "nohup ./backup.sh > backup.log 2>&1 &",
+    "run a script that survives logout"
+   ]
+  ],
+  "keywords": [
+   "keep running",
+   "after logout",
+   "background"
+  ],
+  "see": [
+   "tmux",
+   "screen"
+  ]
+ },
+ {
+  "name": "npm",
+  "category": "Programming",
+  "summary": "Node.js package manager",
+  "usage": "npm [command]",
+  "subcommands": [
+   [
+    "install",
+    "install a project's packages"
+   ],
+   [
+    "install PKG",
+    "add a package"
+   ],
+   [
+    "run SCRIPT",
+    "run a script from package.json"
+   ],
+   [
+    "ci",
+    "clean install from the lock file"
+   ],
+   [
+    "outdated",
+    "packages with newer versions"
+   ]
+  ],
+  "options": [
+   [
+    "-g",
+    "global install (set a home prefix first, avoid sudo)"
+   ],
+   [
+    "--save-dev",
+    "development only"
+   ]
+  ],
+  "examples": [
+   [
+    "npm install && npm run build",
+    "build a JS project"
+   ],
+   [
+    "npm config set prefix ~/.npm-global",
+    "global installs without sudo"
+   ]
+  ],
+  "keywords": [
+   "node",
+   "javascript",
+   "package"
+  ],
+  "aliases": [
+   "npx",
+   "node"
+  ],
+  "see": [
+   "python3"
+  ]
+ },
+ {
+  "name": "openssl",
+  "category": "Security",
+  "summary": "certificates, encryption and TLS testing",
+  "usage": "openssl [command] [options]",
+  "options": [
+   [
+    "s_client -connect host:443",
+    "test a TLS server"
+   ],
+   [
+    "x509 -in cert.pem -noout -text",
+    "read a certificate"
+   ],
+   [
+    "x509 -noout -dates",
+    "only the valid-from/to dates"
+   ],
+   [
+    "req -x509 -newkey rsa:4096 -nodes",
+    "make a self-signed certificate"
+   ],
+   [
+    "rand -base64 32",
+    "a random password"
+   ]
+  ],
+  "examples": [
+   [
+    "openssl s_client -connect example.com:443 -servername example.com </dev/null | openssl x509 -noout -dates",
+    "when does a site's certificate expire?"
+   ],
+   [
+    "openssl rand -base64 24",
+    "generate a strong random string"
+   ]
+  ],
+  "keywords": [
+   "certificate",
+   "ssl",
+   "tls",
+   "https",
+   "random password"
+  ],
+  "see": [
+   "curl"
+  ]
+ },
+ {
+  "name": "pacman",
+  "category": "Packages",
+  "summary": "install and update software (Arch, Manjaro)",
+  "usage": "sudo pacman [operation] [package...]",
+  "options": [
+   [
+    "-Syu",
+    "update everything (always do full updates on Arch)"
+   ],
+   [
+    "-S PKG",
+    "install"
+   ],
+   [
+    "-Rns PKG",
+    "remove with unneeded dependencies and configs"
+   ],
+   [
+    "-Ss WORD",
+    "search the repos"
+   ],
+   [
+    "-Qs WORD",
+    "search installed packages"
+   ],
+   [
+    "-Qi PKG",
+    "info about installed package"
+   ],
+   [
+    "-Qo FILE",
+    "which package owns a file"
+   ],
+   [
+    "-F FILE",
+    "which package has a file (pacman -Fy first)"
+   ],
+   [
+    "-Qdtq",
+    "orphans (unneeded packages)"
+   ],
+   [
+    "-Sc",
+    "clean old package cache"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo pacman -Syu",
+    "update the system"
+   ],
+   [
+    "sudo pacman -Rns $(pacman -Qdtq)",
+    "remove orphans"
+   ]
+  ],
+  "keywords": [
+   "arch",
+   "manjaro",
+   "install software",
+   "package manager"
+  ],
+  "aliases": [
+   "yay",
+   "paru"
+  ],
+  "see": []
+ },
+ {
+  "name": "passwd",
+  "category": "Users",
+  "summary": "change a password",
+  "usage": "passwd [options] [user]",
+  "options": [
+   [
+    "(no options)",
+    "change your own password"
+   ],
+   [
+    "USER",
+    "with sudo: change someone else's"
+   ],
+   [
+    "-l / -u",
+    "lock / unlock the password"
+   ],
+   [
+    "-e",
+    "force a change at next login"
+   ],
+   [
+    "-S",
+    "show password status"
+   ]
+  ],
+  "examples": [
+   [
+    "passwd",
+    "change my password"
+   ],
+   [
+    "sudo passwd -e newuser",
+    "user must pick a new password at first login"
+   ]
+  ],
+  "keywords": [
+   "password",
+   "change password",
+   "reset password"
+  ],
+  "see": [
+   "usermod"
+  ]
+ },
+ {
+  "name": "pgrep",
+  "category": "Processes",
+  "summary": "find process IDs by name",
+  "usage": "pgrep [options] pattern",
+  "options": [
+   [
+    "-a",
+    "show the command line too"
+   ],
+   [
+    "-f",
+    "match the full command line"
+   ],
+   [
+    "-u USER",
+    "only this user"
+   ],
+   [
+    "-l",
+    "show the name"
+   ]
+  ],
+  "examples": [
+   [
+    "pgrep -a ssh",
+    "all ssh processes"
+   ]
+  ],
+  "keywords": [
+   "find process",
+   "process id",
+   "pid"
+  ],
+  "aliases": [
+   "pidof"
+  ],
+  "see": [
+   "pkill",
+   "ps"
+  ]
+ },
+ {
+  "name": "ping",
+  "category": "Network",
+  "summary": "check if a machine answers over the network",
+  "usage": "ping [options] host",
+  "options": [
+   [
+    "-c N",
+    "send N pings then stop"
+   ],
+   [
+    "-i N",
+    "N seconds between pings"
+   ],
+   [
+    "-4 / -6",
+    "force IPv4 / IPv6"
+   ],
+   [
+    "-W N",
+    "wait N seconds per reply"
+   ]
+  ],
+  "examples": [
+   [
+    "ping -c 4 1.1.1.1",
+    "is the internet working? (no DNS needed)"
+   ],
+   [
+    "ping -c 4 google.com",
+    "does DNS work too?"
+   ]
+  ],
+  "keywords": [
+   "internet working",
+   "test connection",
+   "network test"
+  ],
+  "see": [
+   "tracepath",
+   "ip"
+  ]
+ },
+ {
+  "name": "pip",
+  "category": "Packages",
+  "summary": "install Python libraries",
+  "usage": "python3 -m pip [command]",
+  "about": "Use it inside a virtual environment (python3 -m venv .venv). New distros block pip outside one.",
+  "subcommands": [
+   [
+    "install",
+    "install a library"
+   ],
+   [
+    "install -r requirements.txt",
+    "install a project's list"
+   ],
+   [
+    "list",
+    "installed"
+   ],
+   [
+    "show",
+    "details"
+   ],
+   [
+    "uninstall",
+    "remove"
+   ],
+   [
+    "freeze",
+    "print versions for requirements.txt"
+   ]
+  ],
+  "options": [
+   [
+    "--user",
+    "install for your user only"
+   ],
+   [
+    "-U",
+    "upgrade"
+   ]
+  ],
+  "examples": [
+   [
+    "python3 -m venv .venv && . .venv/bin/activate && pip install requests",
+    "a project environment"
+   ]
+  ],
+  "keywords": [
+   "python package",
+   "library",
+   "venv"
+  ],
+  "aliases": [
+   "pip3",
+   "pipx"
+  ],
+  "see": [
+   "python3"
+  ]
+ },
+ {
+  "name": "pkill",
+  "category": "Processes",
+  "summary": "stop processes by name",
+  "usage": "pkill [options] pattern",
+  "options": [
+   [
+    "-f",
+    "match the full command line"
+   ],
+   [
+    "-u USER",
+    "only this user's"
+   ],
+   [
+    "-9",
+    "force"
+   ],
+   [
+    "-x",
+    "exact name only"
+   ]
+  ],
+  "examples": [
+   [
+    "pkill firefox",
+    "close all Firefox processes"
+   ],
+   [
+    "pkill -f 'python3 server.py'",
+    "stop one specific script"
+   ]
+  ],
+  "keywords": [
+   "kill by name",
+   "stop program"
+  ],
+  "aliases": [
+   "killall"
+  ],
+  "see": [
+   "pgrep",
+   "kill"
+  ]
+ },
+ {
+  "name": "ps",
+  "category": "Processes",
+  "summary": "list running processes",
+  "usage": "ps [options]",
+  "options": [
+   [
+    "aux",
+    "every process, with user, CPU and memory"
+   ],
+   [
+    "-ef",
+    "every process, full command lines (another style)"
+   ],
+   [
+    "--sort=-%mem",
+    "biggest memory users first"
+   ],
+   [
+    "--sort=-%cpu",
+    "biggest CPU users first"
+   ],
+   [
+    "-o pid,cmd",
+    "choose columns"
+   ],
+   [
+    "-p PID",
+    "only this process"
+   ],
+   [
+    "-u USER",
+    "only this user's processes"
+   ],
+   [
+    "--forest",
+    "show parent/child tree"
+   ]
+  ],
+  "examples": [
+   [
+    "ps aux --sort=-%mem | head",
+    "top 10 memory users"
+   ],
+   [
+    "ps -ef | grep [n]ginx",
+    "find nginx (the [n] hides grep itself)"
+   ],
+   [
+    "ps -o pid,ppid,stat,etime,cmd -p 1234",
+    "details of one process"
+   ]
+  ],
+  "keywords": [
+   "processes",
+   "running programs",
+   "task list",
+   "what is running"
+  ],
+  "see": [
+   "top",
+   "pgrep",
+   "kill"
+  ]
+ },
+ {
+  "name": "pwd",
+  "category": "Files and folders",
+  "summary": "print the folder you are in",
+  "usage": "pwd [-P]",
+  "options": [
+   [
+    "-P",
+    "show the real path, with symlinks resolved"
+   ]
+  ],
+  "examples": [
+   [
+    "pwd",
+    "where am I?"
+   ]
+  ],
+  "keywords": [
+   "current directory",
+   "where am i",
+   "path"
+  ],
+  "see": [
+   "cd"
+  ]
+ },
+ {
+  "name": "python3",
+  "category": "Programming",
+  "summary": "run Python",
+  "usage": "python3 [options] [script.py]",
+  "options": [
+   [
+    "-m MODULE",
+    "run a module, e.g. -m venv, -m http.server, -m pip"
+   ],
+   [
+    "-c 'code'",
+    "run a line of code"
+   ],
+   [
+    "-V",
+    "version"
+   ]
+  ],
+  "examples": [
+   [
+    "python3 -m http.server 8000",
+    "share the current folder on port 8000"
+   ],
+   [
+    "python3 -m venv .venv",
+    "make a virtual environment"
+   ]
+  ],
+  "keywords": [
+   "python",
+   "script"
+  ],
+  "aliases": [
+   "python"
+  ],
+  "see": [
+   "pip"
+  ]
+ },
+ {
+  "name": "readlink",
+  "category": "Files and folders",
+  "summary": "show where a link points",
+  "usage": "readlink [-f] link",
+  "options": [
+   [
+    "-f",
+    "the full final path"
+   ]
+  ],
+  "examples": [
+   [
+    "readlink -f $(which java)",
+    "the real java behind the link"
+   ]
+  ],
+  "keywords": [
+   "symlink target"
+  ],
+  "aliases": [
+   "realpath"
+  ],
+  "see": [
+   "ln"
+  ]
+ },
+ {
+  "name": "resolvectl",
+  "category": "Network",
+  "summary": "DNS settings and lookups (systemd-resolved)",
+  "usage": "resolvectl [command]",
+  "subcommands": [
+   [
+    "status",
+    "which DNS servers each interface uses"
+   ],
+   [
+    "query NAME",
+    "look up a name"
+   ],
+   [
+    "flush-caches",
+    "clear the DNS cache"
+   ]
+  ],
+  "options": [],
+  "examples": [
+   [
+    "resolvectl status",
+    "my DNS servers"
+   ],
+   [
+    "sudo resolvectl flush-caches",
+    "clear cached lookups"
+   ]
+  ],
+  "keywords": [
+   "dns",
+   "dns cache",
+   "dns server"
+  ],
+  "see": [
+   "dig",
+   "nmcli"
+  ]
+ },
+ {
+  "name": "restorecon",
+  "category": "Security",
+  "summary": "reset SELinux labels on files",
+  "usage": "sudo restorecon [-Rv] path",
+  "options": [
+   [
+    "-R",
+    "recursive"
+   ],
+   [
+    "-v",
+    "show changes"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo restorecon -Rv /var/www/html",
+    "fix labels after copying website files"
+   ]
+  ],
+  "keywords": [
+   "selinux",
+   "label",
+   "context"
+  ],
+  "aliases": [
+   "chcon"
+  ],
+  "see": [
+   "semanage",
+   "getenforce"
+  ]
+ },
+ {
+  "name": "rfkill",
+  "category": "Network",
+  "summary": "see and remove Wi-Fi/Bluetooth blocks",
+  "usage": "rfkill [list|block|unblock] [type]",
+  "options": [],
+  "examples": [
+   [
+    "rfkill list",
+    "is Wi-Fi blocked?"
+   ],
+   [
+    "sudo rfkill unblock all",
+    "unblock everything"
+   ]
+  ],
+  "keywords": [
+   "wifi blocked",
+   "bluetooth"
+  ],
+  "see": [
+   "nmcli"
+  ]
+ },
+ {
+  "name": "rm",
+  "category": "Files and folders",
+  "summary": "delete files and folders (there is no recycle bin)",
+  "usage": "rm [options] file...",
+  "danger": "Deleted files do not go to a trash folder. 'rm -rf' with a wrong path or a space in the wrong place can wipe your system or home.",
+  "options": [
+   [
+    "-r",
+    "delete folders and everything in them"
+   ],
+   [
+    "-f",
+    "force: no questions, no error for missing files"
+   ],
+   [
+    "-i",
+    "ask before every file"
+   ],
+   [
+    "-I",
+    "ask once before deleting more than 3 files or a folder"
+   ],
+   [
+    "-v",
+    "show each deleted file"
+   ],
+   [
+    "-d",
+    "remove empty folders"
+   ],
+   [
+    "--preserve-root",
+    "refuse to delete / (on by default)"
+   ]
+  ],
+  "examples": [
+   [
+    "rm notes.txt",
+    "delete one file"
+   ],
+   [
+    "rm -I *.tmp",
+    "delete temp files, with one safety question"
+   ],
+   [
+    "rm -r old_project",
+    "delete a folder and its contents"
+   ]
+  ],
+  "keywords": [
+   "delete",
+   "remove",
+   "erase"
+  ],
+  "see": [
+   "rmdir",
+   "shred",
+   "find"
+  ]
+ },
+ {
+  "name": "rmdir",
+  "category": "Files and folders",
+  "summary": "remove empty folders",
+  "usage": "rmdir [-p] folder...",
+  "options": [
+   [
+    "-p",
+    "also remove empty parent folders"
+   ],
+   [
+    "--ignore-fail-on-non-empty",
+    "stay quiet about non-empty folders"
+   ]
+  ],
+  "examples": [
+   [
+    "rmdir old-empty-folder",
+    "remove it only if it is empty"
+   ]
+  ],
+  "keywords": [
+   "delete empty folder"
+  ],
+  "see": [
+   "rm"
+  ]
+ },
+ {
+  "name": "rpm",
+  "category": "Packages",
+  "summary": "low-level Red Hat package tool (.rpm files)",
+  "usage": "rpm [options]",
+  "options": [
+   [
+    "-qa",
+    "list all installed packages"
+   ],
+   [
+    "-qi PKG",
+    "info about an installed package"
+   ],
+   [
+    "-ql PKG",
+    "files of a package"
+   ],
+   [
+    "-qf FILE",
+    "which package owns a file"
+   ],
+   [
+    "-ivh FILE.rpm",
+    "install (better: dnf install ./FILE.rpm)"
+   ],
+   [
+    "--rebuilddb",
+    "repair the package database"
+   ]
+  ],
+  "examples": [
+   [
+    "rpm -qa | grep kernel",
+    "installed kernels"
+   ],
+   [
+    "rpm -qf /etc/ssh/sshd_config",
+    "which package owns this?"
+   ]
+  ],
+  "keywords": [
+   "rpm file"
+  ],
+  "see": [
+   "dnf"
+  ]
+ },
+ {
+  "name": "rsync",
+  "category": "Remote",
+  "summary": "fast, resumable copying and syncing (local or over SSH)",
+  "usage": "rsync [options] source destination",
+  "about": "A trailing / on the source means 'the contents of'. src/ copies what is inside src; src copies the folder itself.",
+  "options": [
+   [
+    "-a",
+    "archive: keep everything (permissions, dates, links), recursive"
+   ],
+   [
+    "-v",
+    "show files"
+   ],
+   [
+    "-h",
+    "readable numbers"
+   ],
+   [
+    "-z",
+    "compress over the network"
+   ],
+   [
+    "-P",
+    "progress and resume partial files"
+   ],
+   [
+    "--delete",
+    "delete files in the destination that are gone from the source"
+   ],
+   [
+    "-n",
+    "dry run: show what would happen"
+   ],
+   [
+    "--exclude='*.tmp'",
+    "skip some files"
+   ],
+   [
+    "-e 'ssh -p 2222'",
+    "ssh options"
+   ]
+  ],
+  "examples": [
+   [
+    "rsync -avhP ~/Photos/ /media/usb/Photos/",
+    "backup photos to a USB drive"
+   ],
+   [
+    "rsync -avz site/ user@server:/var/www/site/",
+    "upload a website"
+   ],
+   [
+    "rsync -avn --delete src/ dst/",
+    "preview an exact mirror"
+   ]
+  ],
+  "danger": "--delete removes files on the destination. Run with -n first. Swapping source and destination deletes your originals.",
+  "keywords": [
+   "backup",
+   "sync",
+   "copy to server",
+   "mirror"
+  ],
+  "see": [
+   "scp",
+   "cp"
+  ]
+ },
+ {
+  "name": "scp",
+  "category": "Remote",
+  "summary": "copy files over SSH",
+  "usage": "scp [options] source destination",
+  "options": [
+   [
+    "-r",
+    "copy folders"
+   ],
+   [
+    "-P PORT",
+    "another port (capital P)"
+   ],
+   [
+    "-i KEY",
+    "use this key"
+   ],
+   [
+    "-C",
+    "compress"
+   ]
+  ],
+  "examples": [
+   [
+    "scp report.pdf ali@server:/home/ali/",
+    "upload a file"
+   ],
+   [
+    "scp -r ali@server:/var/www/site ./",
+    "download a folder"
+   ]
+  ],
+  "keywords": [
+   "copy to server",
+   "upload",
+   "transfer files"
+  ],
+  "aliases": [
+   "sftp"
+  ],
+  "see": [
+   "rsync",
+   "ssh"
+  ]
+ },
+ {
+  "name": "sed",
+  "category": "Text",
+  "summary": "find and replace, or edit text in a stream or file",
+  "usage": "sed [options] 'command' [file]",
+  "options": [
+   [
+    "-i",
+    "edit the file in place (make a backup with -i.bak)"
+   ],
+   [
+    "-n",
+    "print only what you ask for"
+   ],
+   [
+    "-E",
+    "extended patterns"
+   ],
+   [
+    "s/old/new/",
+    "replace the first match on each line"
+   ],
+   [
+    "s/old/new/g",
+    "replace every match"
+   ],
+   [
+    "/pattern/d",
+    "delete matching lines"
+   ],
+   [
+    "Np",
+    "print line N (with -n)"
+   ]
+  ],
+  "examples": [
+   [
+    "sed -i.bak 's/http:/https:/g' site.conf",
+    "replace in a file, keeping site.conf.bak"
+   ],
+   [
+    "sed -n '10,20p' file.txt",
+    "print lines 10 to 20"
+   ],
+   [
+    "sed -i '/^#/d' list.txt",
+    "delete comment lines"
+   ],
+   [
+    "sed -i 's/\\r$//' script.sh",
+    "remove Windows line endings"
+   ]
+  ],
+  "keywords": [
+   "replace text",
+   "find and replace",
+   "edit file"
+  ],
+  "see": [
+   "awk",
+   "grep",
+   "tr"
+  ]
+ },
+ {
+  "name": "semanage",
+  "category": "Security",
+  "summary": "permanent SELinux rules (ports, file labels)",
+  "usage": "sudo semanage [object] [options]",
+  "options": [
+   [
+    "fcontext -a -t TYPE 'path(/.*)?'",
+    "label a custom folder"
+   ],
+   [
+    "port -a -t http_port_t -p tcp 8081",
+    "allow a service on another port"
+   ],
+   [
+    "port -l",
+    "list port labels"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo semanage port -a -t ssh_port_t -p tcp 2222",
+    "allow sshd on port 2222"
+   ]
+  ],
+  "install": {
+   "rhel": "sudo dnf install policycoreutils-python-utils",
+   "any": "part of the SELinux policy tools"
+  },
+  "keywords": [
+   "selinux",
+   "port",
+   "label"
+  ],
+  "see": [
+   "restorecon"
+  ]
+ },
+ {
+  "name": "sensors",
+  "category": "System info",
+  "summary": "CPU and board temperatures and fans",
+  "usage": "sensors",
+  "options": [],
+  "examples": [
+   [
+    "sensors",
+    "how hot is the CPU?"
+   ],
+   [
+    "sudo sensors-detect",
+    "first-time setup"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install lm-sensors",
+   "rhel": "sudo dnf install lm_sensors",
+   "arch": "sudo pacman -S lm_sensors",
+   "suse": "sudo zypper install sensors"
+  },
+  "keywords": [
+   "temperature",
+   "cpu temperature",
+   "fan",
+   "overheating"
+  ],
+  "see": [
+   "lscpu"
+  ]
+ },
+ {
+  "name": "service",
+  "category": "Services",
+  "summary": "older way to control services (still works)",
+  "usage": "sudo service NAME start|stop|restart|status",
+  "options": [
+   [
+    "--status-all",
+    "list services"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo service apache2 restart",
+    "restart Apache"
+   ]
+  ],
+  "keywords": [
+   "service",
+   "init"
+  ],
+  "see": [
+   "systemctl"
+  ]
+ },
+ {
+  "name": "sha256sum",
+  "category": "Security",
+  "summary": "checksums: verify a file is complete and unchanged",
+  "usage": "sha256sum [options] file",
+  "options": [
+   [
+    "-c FILE",
+    "check a list of sums (e.g. SHA256SUMS)"
+   ]
+  ],
+  "examples": [
+   [
+    "sha256sum ubuntu.iso",
+    "compare with the number on the download page"
+   ],
+   [
+    "sha256sum -c SHA256SUMS --ignore-missing",
+    "check downloads against the official list"
+   ]
+  ],
+  "keywords": [
+   "checksum",
+   "hash",
+   "verify download"
+  ],
+  "aliases": [
+   "md5sum",
+   "sha1sum",
+   "sha512sum"
+  ],
+  "see": [
+   "gpg"
+  ]
+ },
+ {
+  "name": "shellcheck",
+  "category": "Shell",
+  "summary": "find mistakes in shell scripts",
+  "usage": "shellcheck script.sh",
+  "options": [
+   [
+    "-s bash",
+    "choose the shell dialect"
+   ]
+  ],
+  "examples": [
+   [
+    "shellcheck backup.sh",
+    "explains bugs like missing quotes"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install shellcheck",
+   "rhel": "sudo dnf install ShellCheck   # EPEL",
+   "arch": "sudo pacman -S shellcheck",
+   "suse": "sudo zypper install ShellCheck"
+  },
+  "keywords": [
+   "lint",
+   "script errors"
+  ],
+  "see": [
+   "bash"
+  ]
+ },
+ {
+  "name": "shred",
+  "category": "Files and folders",
+  "summary": "overwrite a file so it cannot be recovered",
+  "usage": "shred [options] file",
+  "options": [
+   [
+    "-u",
+    "delete it afterwards"
+   ],
+   [
+    "-n N",
+    "overwrite N times"
+   ],
+   [
+    "-z",
+    "finish with zeros"
+   ]
+  ],
+  "examples": [
+   [
+    "shred -u old-passwords.txt",
+    "destroy a sensitive file"
+   ]
+  ],
+  "danger": "Not reliable on SSDs and copy-on-write filesystems (btrfs, zfs); use full-disk encryption instead.",
+  "keywords": [
+   "secure delete",
+   "wipe file"
+  ],
+  "see": [
+   "rm"
+  ]
+ },
+ {
+  "name": "shutdown",
+  "category": "System info",
+  "summary": "turn off or restart the machine",
+  "usage": "sudo shutdown [options] [time] [message]",
+  "options": [
+   [
+    "-h now",
+    "turn off now"
+   ],
+   [
+    "-r now",
+    "restart now"
+   ],
+   [
+    "+10",
+    "in 10 minutes"
+   ],
+   [
+    "22:00",
+    "at a time"
+   ],
+   [
+    "-c",
+    "cancel a planned shutdown"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo shutdown -r +5 'Restarting for updates'",
+    "restart in 5 minutes with a warning"
+   ],
+   [
+    "sudo reboot",
+    "restart now"
+   ]
+  ],
+  "danger": "On a remote server make sure it will come back (no pending broken updates) and you can reach it.",
+  "keywords": [
+   "turn off",
+   "restart",
+   "reboot",
+   "power off"
+  ],
+  "aliases": [
+   "reboot",
+   "poweroff",
+   "halt"
+  ],
+  "see": [
+   "systemctl"
+  ]
+ },
+ {
+  "name": "sleep",
+  "category": "Shell",
+  "summary": "wait for a time",
+  "usage": "sleep N[s|m|h]",
+  "options": [],
+  "examples": [
+   [
+    "sleep 5 && echo done",
+    "wait 5 seconds"
+   ]
+  ],
+  "keywords": [
+   "wait",
+   "pause"
+  ],
+  "see": [
+   "watch"
+  ]
+ },
+ {
+  "name": "smartctl",
+  "category": "Disks",
+  "summary": "read a disk's health report (SMART)",
+  "usage": "sudo smartctl [options] /dev/sdX",
+  "options": [
+   [
+    "-H",
+    "overall health verdict"
+   ],
+   [
+    "-a",
+    "all information"
+   ],
+   [
+    "-t short",
+    "start a 2-minute self-test"
+   ],
+   [
+    "-l selftest",
+    "self-test results"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo smartctl -H /dev/sda",
+    "is the disk dying?"
+   ],
+   [
+    "sudo smartctl -a /dev/nvme0",
+    "NVMe details"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install smartmontools",
+   "rhel": "sudo dnf install smartmontools",
+   "arch": "sudo pacman -S smartmontools",
+   "suse": "sudo zypper install smartmontools"
+  },
+  "keywords": [
+   "disk health",
+   "failing disk",
+   "smart"
+  ],
+  "see": [
+   "dmesg",
+   "fsck"
+  ]
+ },
+ {
+  "name": "snap",
+  "category": "Packages",
+  "summary": "install sandboxed apps from the Snap Store",
+  "usage": "sudo snap [command]",
+  "subcommands": [
+   [
+    "find",
+    "search"
+   ],
+   [
+    "install",
+    "install"
+   ],
+   [
+    "remove",
+    "uninstall"
+   ],
+   [
+    "list",
+    "installed snaps"
+   ],
+   [
+    "refresh",
+    "update"
+   ],
+   [
+    "changes",
+    "recent jobs"
+   ]
+  ],
+  "options": [
+   [
+    "--classic",
+    "app needs full system access (e.g. code editors)"
+   ],
+   [
+    "--purge",
+    "with remove: do not keep a snapshot"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo snap install code --classic",
+    "install VS Code"
+   ],
+   [
+    "snap list --all | awk '/disabled/{print $1, $3}'",
+    "old disabled revisions using disk space"
+   ]
+  ],
+  "keywords": [
+   "snap store",
+   "install app"
+  ],
+  "aliases": [
+   "flatpak"
+  ],
+  "see": [
+   "apt"
+  ]
+ },
+ {
+  "name": "sort",
+  "category": "Text",
+  "summary": "sort lines",
+  "usage": "sort [options] [file]",
+  "options": [
+   [
+    "-n",
+    "as numbers"
+   ],
+   [
+    "-h",
+    "as human sizes (2K, 1G)"
+   ],
+   [
+    "-r",
+    "reverse"
+   ],
+   [
+    "-u",
+    "remove duplicates"
+   ],
+   [
+    "-k N",
+    "sort by column N"
+   ],
+   [
+    "-t ','",
+    "columns are split by this character"
+   ],
+   [
+    "-o FILE",
+    "write to FILE (can be the same file)"
+   ]
+  ],
+  "examples": [
+   [
+    "du -sh * | sort -h",
+    "folders by size"
+   ],
+   [
+    "sort -t, -k3 -n data.csv",
+    "CSV by the 3rd column as numbers"
+   ]
+  ],
+  "keywords": [
+   "sort lines",
+   "order"
+  ],
+  "see": [
+   "uniq"
+  ]
+ },
+ {
+  "name": "source",
+  "category": "Shell",
+  "summary": "run a file in the current shell (reload settings)",
+  "usage": "source file   (or: . file)",
+  "options": [],
+  "examples": [
+   [
+    "source ~/.bashrc",
+    "apply changes to .bashrc without reopening the terminal"
+   ]
+  ],
+  "keywords": [
+   "reload bashrc",
+   "apply settings"
+  ],
+  "see": [
+   "export"
+  ]
+ },
+ {
+  "name": "ss",
+  "category": "Network",
+  "summary": "show network connections and listening ports",
+  "usage": "ss [options]",
+  "options": [
+   [
+    "-l",
+    "listening only"
+   ],
+   [
+    "-t / -u",
+    "TCP / UDP"
+   ],
+   [
+    "-n",
+    "numbers, not names"
+   ],
+   [
+    "-p",
+    "show which program (needs sudo for others')"
+   ],
+   [
+    "-a",
+    "all"
+   ],
+   [
+    "-s",
+    "summary"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo ss -ltnp",
+    "which programs listen on which TCP ports"
+   ],
+   [
+    "sudo ss -tnp state established",
+    "open connections"
+   ],
+   [
+    "sudo ss -ltnp 'sport = :80'",
+    "who uses port 80?"
+   ]
+  ],
+  "keywords": [
+   "ports",
+   "listening",
+   "open ports",
+   "connections",
+   "port in use"
+  ],
+  "aliases": [
+   "netstat"
+  ],
+  "see": [
+   "lsof",
+   "nc"
+  ]
+ },
+ {
+  "name": "ssh",
+  "category": "Remote",
+  "summary": "log in to another machine securely",
+  "usage": "ssh [options] user@host [command]",
+  "options": [
+   [
+    "-p PORT",
+    "another port"
+   ],
+   [
+    "-i KEY",
+    "use this private key"
+   ],
+   [
+    "-v",
+    "debug output"
+   ],
+   [
+    "-L 8080:localhost:80",
+    "forward a local port to the remote side"
+   ],
+   [
+    "-J jumphost",
+    "go through a jump host"
+   ],
+   [
+    "-X",
+    "show remote graphical apps here"
+   ],
+   [
+    "-o ServerAliveInterval=30",
+    "keep idle connections alive"
+   ]
+  ],
+  "examples": [
+   [
+    "ssh ali@192.168.1.20",
+    "log in"
+   ],
+   [
+    "ssh -p 2222 root@server 'df -h'",
+    "run one command remotely"
+   ],
+   [
+    "ssh -L 5432:localhost:5432 user@db",
+    "reach a remote database locally"
+   ]
+  ],
+  "keywords": [
+   "remote login",
+   "connect to server",
+   "remote"
+  ],
+  "see": [
+   "ssh-keygen",
+   "scp",
+   "rsync"
+  ]
+ },
+ {
+  "name": "ssh-keygen",
+  "category": "Remote",
+  "summary": "create and manage SSH keys",
+  "usage": "ssh-keygen [options]",
+  "options": [
+   [
+    "-t ed25519",
+    "key type (modern and short)"
+   ],
+   [
+    "-C 'comment'",
+    "a label, often your email"
+   ],
+   [
+    "-f FILE",
+    "file name"
+   ],
+   [
+    "-R HOST",
+    "forget a host's old key in known_hosts"
+   ],
+   [
+    "-p",
+    "change a key's passphrase"
+   ],
+   [
+    "-lf FILE",
+    "show a key's fingerprint"
+   ]
+  ],
+  "examples": [
+   [
+    "ssh-keygen -t ed25519 -C 'laptop'",
+    "make a key pair"
+   ],
+   [
+    "ssh-copy-id user@server",
+    "install your key on a server"
+   ]
+  ],
+  "keywords": [
+   "ssh key",
+   "public key",
+   "known_hosts"
+  ],
+  "aliases": [
+   "ssh-copy-id",
+   "ssh-agent",
+   "ssh-add"
+  ],
+  "see": [
+   "ssh"
+  ]
+ },
+ {
+  "name": "stat",
+  "category": "Files and folders",
+  "summary": "every detail about a file: size, permissions, dates",
+  "usage": "stat file",
+  "options": [
+   [
+    "-c '%a %U %n'",
+    "custom format: octal permissions, owner, name"
+   ]
+  ],
+  "examples": [
+   [
+    "stat notes.txt",
+    "when was it changed?"
+   ],
+   [
+    "stat -c '%a' file",
+    "permission number like 644"
+   ]
+  ],
+  "keywords": [
+   "file info",
+   "file details"
+  ],
+  "see": [
+   "ls",
+   "file"
+  ]
+ },
+ {
+  "name": "su",
+  "category": "Users",
+  "summary": "switch to another user (root by default)",
+  "usage": "su [-] [user]",
+  "options": [
+   [
+    "-",
+    "full login: that user's environment and home"
+   ],
+   [
+    "-c 'cmd'",
+    "run one command and come back"
+   ]
+  ],
+  "examples": [
+   [
+    "su -",
+    "become root (needs root's password)"
+   ],
+   [
+    "su - alice",
+    "become alice"
+   ]
+  ],
+  "keywords": [
+   "switch user",
+   "become root"
+  ],
+  "see": [
+   "sudo"
+  ]
+ },
+ {
+  "name": "sudo",
+  "category": "Users",
+  "summary": "run a command as the administrator (root)",
+  "usage": "sudo [options] command",
+  "options": [
+   [
+    "-i",
+    "open a root login shell"
+   ],
+   [
+    "-u USER",
+    "run as another user"
+   ],
+   [
+    "-l",
+    "list what you are allowed to run"
+   ],
+   [
+    "-v",
+    "refresh your password timeout"
+   ],
+   [
+    "-k",
+    "forget the password now"
+   ],
+   [
+    "-E",
+    "keep your environment variables"
+   ],
+   [
+    "!!",
+    "in bash: sudo !! repeats the last command with sudo"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo apt update",
+    "run one command as root"
+   ],
+   [
+    "sudo -u postgres psql",
+    "run as the postgres user"
+   ],
+   [
+    "sudo !!",
+    "forgot sudo? run the last command again with it"
+   ]
+  ],
+  "danger": "Everything under sudo can change or destroy the whole system. Read commands from the internet before running them with sudo.",
+  "keywords": [
+   "root",
+   "admin",
+   "administrator",
+   "superuser"
+  ],
+  "see": [
+   "su",
+   "visudo"
+  ]
+ },
+ {
+  "name": "swapon",
+  "category": "Memory",
+  "summary": "turn swap on and show swap",
+  "usage": "sudo swapon [options] [file|device]",
+  "options": [
+   [
+    "--show",
+    "list active swap"
+   ],
+   [
+    "-a",
+    "enable everything in fstab"
+   ]
+  ],
+  "examples": [
+   [
+    "swapon --show",
+    "do I have swap?"
+   ],
+   [
+    "sudo swapoff -a && sudo swapon -a",
+    "empty swap back into RAM (needs enough free RAM)"
+   ]
+  ],
+  "keywords": [
+   "swap",
+   "virtual memory"
+  ],
+  "aliases": [
+   "swapoff",
+   "mkswap"
+  ],
+  "see": [
+   "free"
+  ]
+ },
+ {
+  "name": "sysctl",
+  "category": "System info",
+  "summary": "read and set kernel settings",
+  "usage": "sysctl [options] [key[=value]]",
+  "options": [
+   [
+    "-a",
+    "list all"
+   ],
+   [
+    "-w key=value",
+    "set until reboot"
+   ],
+   [
+    "--system",
+    "load all files in /etc/sysctl.d"
+   ]
+  ],
+  "examples": [
+   [
+    "sysctl vm.swappiness",
+    "how eagerly swap is used"
+   ],
+   [
+    "echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf && sudo sysctl --system",
+    "change it for good"
+   ]
+  ],
+  "keywords": [
+   "kernel settings",
+   "swappiness",
+   "tuning"
+  ],
+  "see": []
+ },
+ {
+  "name": "systemctl",
+  "category": "Services",
+  "summary": "start, stop and inspect services (systemd)",
+  "usage": "systemctl [command] [unit]",
+  "subcommands": [
+   [
+    "status",
+    "is it running? last log lines"
+   ],
+   [
+    "start",
+    "start now"
+   ],
+   [
+    "stop",
+    "stop now"
+   ],
+   [
+    "restart",
+    "stop and start"
+   ],
+   [
+    "reload",
+    "re-read config without stopping"
+   ],
+   [
+    "enable",
+    "start at every boot"
+   ],
+   [
+    "disable",
+    "do not start at boot"
+   ],
+   [
+    "enable --now",
+    "start now and at every boot"
+   ],
+   [
+    "is-active",
+    "prints active/inactive"
+   ],
+   [
+    "is-enabled",
+    "prints enabled/disabled"
+   ],
+   [
+    "list-units",
+    "running units"
+   ],
+   [
+    "list-unit-files",
+    "every installed unit"
+   ],
+   [
+    "daemon-reload",
+    "re-read unit files after editing"
+   ],
+   [
+    "mask",
+    "make it impossible to start"
+   ],
+   [
+    "edit",
+    "add your own settings to a unit"
+   ],
+   [
+    "cat",
+    "show the unit file"
+   ],
+   [
+    "reboot",
+    "restart the machine"
+   ],
+   [
+    "poweroff",
+    "turn off the machine"
+   ]
+  ],
+  "options": [
+   [
+    "--failed",
+    "only failed units"
+   ],
+   [
+    "--type=service",
+    "only services"
+   ],
+   [
+    "--user",
+    "your own user services"
+   ],
+   [
+    "--no-pager",
+    "do not open less"
+   ],
+   [
+    "-l",
+    "do not shorten lines"
+   ]
+  ],
+  "examples": [
+   [
+    "systemctl status nginx",
+    "is the web server ok?"
+   ],
+   [
+    "sudo systemctl enable --now ssh",
+    "start ssh now and at boot"
+   ],
+   [
+    "systemctl --failed",
+    "what failed?"
+   ],
+   [
+    "sudo systemctl daemon-reload && sudo systemctl restart myapp",
+    "after editing a unit file"
+   ]
+  ],
+  "keywords": [
+   "service",
+   "start service",
+   "stop service",
+   "boot",
+   "daemon",
+   "systemd"
+  ],
+  "see": [
+   "journalctl",
+   "service"
+  ]
+ },
+ {
+  "name": "tail",
+  "category": "Text",
+  "summary": "show the last lines of a file, or follow it live",
+  "usage": "tail [options] file",
+  "options": [
+   [
+    "-n N",
+    "last N lines (default 10)"
+   ],
+   [
+    "-f",
+    "keep watching and print new lines"
+   ],
+   [
+    "-F",
+    "like -f but survives log rotation"
+   ],
+   [
+    "-n +N",
+    "start from line N"
+   ]
+  ],
+  "examples": [
+   [
+    "tail -f /var/log/nginx/error.log",
+    "watch errors as they happen"
+   ],
+   [
+    "tail -n 100 app.log",
+    "last 100 lines"
+   ]
+  ],
+  "keywords": [
+   "last lines",
+   "follow log",
+   "watch log"
+  ],
+  "see": [
+   "head",
+   "less",
+   "journalctl"
+  ]
+ },
+ {
+  "name": "tar",
+  "category": "Archives",
+  "summary": "pack and unpack .tar, .tar.gz, .tar.xz archives",
+  "usage": "tar [options] [archive] [files]",
+  "about": "Remember: c = create, x = extract, t = list; f = the archive file name follows; z gzip, j bzip2, J xz. Modern tar detects compression itself when extracting.",
+  "options": [
+   [
+    "-c",
+    "create an archive"
+   ],
+   [
+    "-x",
+    "extract"
+   ],
+   [
+    "-t",
+    "list contents"
+   ],
+   [
+    "-f FILE",
+    "archive file name (put last in a group: -czf)"
+   ],
+   [
+    "-z",
+    "gzip (.tar.gz/.tgz)"
+   ],
+   [
+    "-j",
+    "bzip2 (.tar.bz2)"
+   ],
+   [
+    "-J",
+    "xz (.tar.xz)"
+   ],
+   [
+    "--zstd",
+    "zstandard (.tar.zst)"
+   ],
+   [
+    "-v",
+    "show files"
+   ],
+   [
+    "-C DIR",
+    "extract into DIR"
+   ],
+   [
+    "--exclude=PATTERN",
+    "leave out files"
+   ],
+   [
+    "-p",
+    "keep permissions"
+   ]
+  ],
+  "examples": [
+   [
+    "tar -czvf backup.tar.gz ~/Documents",
+    "pack a folder"
+   ],
+   [
+    "tar -xf archive.tar.gz",
+    "unpack (any compression)"
+   ],
+   [
+    "tar -xf app.tar.xz -C /opt",
+    "unpack into /opt"
+   ],
+   [
+    "tar -tf archive.tar.gz | head",
+    "look inside without unpacking"
+   ]
+  ],
+  "keywords": [
+   "archive",
+   "compress",
+   "extract",
+   "unzip",
+   "tar.gz",
+   "backup"
+  ],
+  "see": [
+   "zip",
+   "gzip"
+  ]
+ },
+ {
+  "name": "tee",
+  "category": "Text",
+  "summary": "write output to a file and the screen at the same time",
+  "usage": "command | tee [-a] file",
+  "options": [
+   [
+    "-a",
+    "append instead of overwrite"
+   ]
+  ],
+  "examples": [
+   [
+    "make 2>&1 | tee build.log",
+    "watch a build and save it"
+   ],
+   [
+    "echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swap.conf",
+    "write a root-owned file (sudo with > does not work)"
+   ]
+  ],
+  "keywords": [
+   "save output",
+   "write file as root"
+  ],
+  "see": [
+   "sudo"
+  ]
+ },
+ {
+  "name": "timedatectl",
+  "category": "System info",
+  "summary": "time zone, clock and time sync settings",
+  "usage": "timedatectl [command]",
+  "subcommands": [
+   [
+    "status",
+    "show everything"
+   ],
+   [
+    "set-timezone",
+    "change the time zone"
+   ],
+   [
+    "list-timezones",
+    "all zone names"
+   ],
+   [
+    "set-ntp",
+    "turn automatic sync on/off"
+   ],
+   [
+    "set-time",
+    "set manually (sync must be off)"
+   ]
+  ],
+  "options": [],
+  "examples": [
+   [
+    "sudo timedatectl set-timezone Asia/Karachi",
+    "set the zone"
+   ],
+   [
+    "timedatectl list-timezones | grep -i dubai",
+    "find your zone's name"
+   ],
+   [
+    "sudo timedatectl set-ntp true",
+    "keep time synced"
+   ]
+  ],
+  "keywords": [
+   "timezone",
+   "clock",
+   "ntp",
+   "time sync"
+  ],
+  "see": [
+   "date"
+  ]
+ },
+ {
+  "name": "tmux",
+  "category": "Processes",
+  "summary": "terminal sessions that survive disconnects, with splits",
+  "usage": "tmux [command]",
+  "about": "Prefix key is Ctrl+B, then: d detach, c new window, n next, % split side by side, \" split top/bottom, arrow keys move.",
+  "options": [
+   [
+    "new -s NAME",
+    "new named session"
+   ],
+   [
+    "ls",
+    "list sessions"
+   ],
+   [
+    "attach -t NAME",
+    "go back into a session"
+   ],
+   [
+    "kill-session -t NAME",
+    "end a session"
+   ]
+  ],
+  "examples": [
+   [
+    "tmux new -s work",
+    "start a session before a long job on a server"
+   ],
+   [
+    "tmux attach -t work",
+    "come back after reconnecting"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install tmux",
+   "rhel": "sudo dnf install tmux",
+   "arch": "sudo pacman -S tmux",
+   "suse": "sudo zypper install tmux"
+  },
+  "keywords": [
+   "session",
+   "detach",
+   "ssh disconnect",
+   "multiplexer"
+  ],
+  "aliases": [
+   "screen"
+  ],
+  "see": [
+   "nohup"
+  ]
+ },
+ {
+  "name": "top",
+  "category": "Processes",
+  "summary": "live view of processes, CPU and memory",
+  "usage": "top [options]",
+  "about": "Keys: P sort by CPU, M by memory, k kill, 1 show each CPU, c full commands, q quit.",
+  "options": [
+   [
+    "-u USER",
+    "only one user"
+   ],
+   [
+    "-p PID",
+    "only these processes"
+   ],
+   [
+    "-b -n 1",
+    "print once (for scripts)"
+   ],
+   [
+    "-o %MEM",
+    "sort by memory"
+   ]
+  ],
+  "examples": [
+   [
+    "top",
+    "watch the system"
+   ],
+   [
+    "top -b -n 1 | head -20",
+    "a one-time snapshot"
+   ]
+  ],
+  "keywords": [
+   "task manager",
+   "cpu usage",
+   "memory usage",
+   "monitor"
+  ],
+  "see": [
+   "htop",
+   "ps",
+   "free"
+  ]
+ },
+ {
+  "name": "touch",
+  "category": "Files and folders",
+  "summary": "make an empty file or update a file's date",
+  "usage": "touch [options] file...",
+  "options": [
+   [
+    "-d DATE",
+    "set this date instead of now, e.g. -d '2024-01-01'"
+   ],
+   [
+    "-r FILE",
+    "copy the date from another file"
+   ],
+   [
+    "-c",
+    "do not create files that do not exist"
+   ]
+  ],
+  "examples": [
+   [
+    "touch notes.txt",
+    "create an empty file"
+   ],
+   [
+    "touch -d '2 days ago' test.log",
+    "set an older date"
+   ]
+  ],
+  "keywords": [
+   "create file",
+   "new file",
+   "empty file",
+   "timestamp"
+  ],
+  "see": [
+   "stat"
+  ]
+ },
+ {
+  "name": "tr",
+  "category": "Text",
+  "summary": "replace or delete single characters",
+  "usage": "tr [options] set1 [set2]",
+  "options": [
+   [
+    "-d",
+    "delete these characters"
+   ],
+   [
+    "-s",
+    "squeeze repeats into one"
+   ],
+   [
+    "a-z A-Z",
+    "ranges of characters"
+   ]
+  ],
+  "examples": [
+   [
+    "echo hello | tr a-z A-Z",
+    "to upper case"
+   ],
+   [
+    "tr -d '\\r' < win.txt > unix.txt",
+    "remove Windows carriage returns"
+   ]
+  ],
+  "keywords": [
+   "uppercase",
+   "lowercase",
+   "characters"
+  ],
+  "see": [
+   "sed"
+  ]
+ },
+ {
+  "name": "tracepath",
+  "category": "Network",
+  "summary": "show the path packets take to a host",
+  "usage": "tracepath host",
+  "options": [
+   [
+    "-n",
+    "no name lookups"
+   ]
+  ],
+  "examples": [
+   [
+    "tracepath -n 8.8.8.8",
+    "where does the connection stop?"
+   ],
+   [
+    "mtr 8.8.8.8",
+    "live, combined ping + traceroute (if installed)"
+   ]
+  ],
+  "keywords": [
+   "route",
+   "hops",
+   "network path"
+  ],
+  "aliases": [
+   "traceroute",
+   "mtr"
+  ],
+  "see": [
+   "ping"
+  ]
+ },
+ {
+  "name": "tree",
+  "category": "Files and folders",
+  "summary": "show folders as a tree",
+  "usage": "tree [options] [folder]",
+  "options": [
+   [
+    "-L N",
+    "only N levels"
+   ],
+   [
+    "-a",
+    "hidden files too"
+   ],
+   [
+    "-d",
+    "folders only"
+   ],
+   [
+    "-h",
+    "sizes"
+   ],
+   [
+    "-I 'node_modules'",
+    "skip a pattern"
+   ]
+  ],
+  "examples": [
+   [
+    "tree -L 2 -I node_modules",
+    "project layout"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install tree",
+   "rhel": "sudo dnf install tree",
+   "arch": "sudo pacman -S tree",
+   "suse": "sudo zypper install tree"
+  },
+  "keywords": [
+   "folder structure",
+   "directory tree"
+  ],
+  "see": [
+   "ls"
+  ]
+ },
+ {
+  "name": "ufw",
+  "category": "Security",
+  "summary": "simple firewall (Ubuntu, Debian)",
+  "usage": "sudo ufw [command]",
+  "subcommands": [
+   [
+    "status verbose",
+    "rules and state"
+   ],
+   [
+    "enable / disable",
+    "turn on / off"
+   ],
+   [
+    "allow 22/tcp",
+    "allow a port"
+   ],
+   [
+    "allow OpenSSH",
+    "allow by app profile"
+   ],
+   [
+    "deny 23",
+    "block a port"
+   ],
+   [
+    "allow from 192.168.1.0/24",
+    "allow a network"
+   ],
+   [
+    "delete allow 80",
+    "remove a rule"
+   ],
+   [
+    "status numbered",
+    "rules with numbers (delete N)"
+   ]
+  ],
+  "options": [],
+  "examples": [
+   [
+    "sudo ufw allow OpenSSH && sudo ufw enable",
+    "turn on the firewall without locking out ssh"
+   ],
+   [
+    "sudo ufw allow 80,443/tcp",
+    "allow a web server"
+   ]
+  ],
+  "danger": "On a remote server, allow ssh BEFORE 'ufw enable', or you lock yourself out.",
+  "keywords": [
+   "firewall",
+   "open port",
+   "block port"
+  ],
+  "see": [
+   "firewall-cmd",
+   "ss"
+  ]
+ },
+ {
+  "name": "ulimit",
+  "category": "Shell",
+  "summary": "per-process limits (open files, processes, core size)",
+  "usage": "ulimit [option] [value]",
+  "options": [
+   [
+    "-a",
+    "show all limits"
+   ],
+   [
+    "-n",
+    "open files"
+   ],
+   [
+    "-u",
+    "processes"
+   ],
+   [
+    "-c unlimited",
+    "allow core dumps"
+   ]
+  ],
+  "examples": [
+   [
+    "ulimit -n 65535",
+    "allow more open files in this shell"
+   ]
+  ],
+  "keywords": [
+   "limits",
+   "open files"
+  ],
+  "see": [
+   "sysctl"
+  ]
+ },
+ {
+  "name": "umask",
+  "category": "Permissions",
+  "summary": "set the default permissions for new files",
+  "usage": "umask [mask]",
+  "options": [
+   [
+    "022",
+    "new files 644, folders 755 (common default)"
+   ],
+   [
+    "077",
+    "new files private to you"
+   ],
+   [
+    "-S",
+    "show as letters"
+   ]
+  ],
+  "examples": [
+   [
+    "umask",
+    "show the current mask"
+   ],
+   [
+    "umask 077",
+    "make new files private in this shell"
+   ]
+  ],
+  "keywords": [
+   "default permissions"
+  ],
+  "see": [
+   "chmod"
+  ]
+ },
+ {
+  "name": "umount",
+  "category": "Disks",
+  "summary": "detach a filesystem (unmount)",
+  "usage": "sudo umount folder|device",
+  "options": [
+   [
+    "-l",
+    "lazy: detach when it stops being busy"
+   ],
+   [
+    "-f",
+    "force (network filesystems)"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo umount /mnt",
+    "safe to remove now"
+   ]
+  ],
+  "keywords": [
+   "unmount",
+   "eject",
+   "remove usb"
+  ],
+  "aliases": [
+   "eject"
+  ],
+  "see": [
+   "mount",
+   "lsof"
+  ]
+ },
+ {
+  "name": "uname",
+  "category": "System info",
+  "summary": "kernel version and machine type",
+  "usage": "uname [options]",
+  "options": [
+   [
+    "-a",
+    "everything"
+   ],
+   [
+    "-r",
+    "kernel version"
+   ],
+   [
+    "-m",
+    "CPU type (x86_64, aarch64)"
+   ]
+  ],
+  "examples": [
+   [
+    "uname -r",
+    "kernel version"
+   ],
+   [
+    "cat /etc/os-release",
+    "distro name and version"
+   ]
+  ],
+  "keywords": [
+   "kernel version",
+   "os version",
+   "architecture",
+   "which linux"
+  ],
+  "aliases": [
+   "hostnamectl",
+   "lsb_release"
+  ],
+  "see": [
+   "lscpu"
+  ]
+ },
+ {
+  "name": "uniq",
+  "category": "Text",
+  "summary": "remove or count repeated lines (input must be sorted)",
+  "usage": "uniq [options] [file]",
+  "options": [
+   [
+    "-c",
+    "count how often each line appears"
+   ],
+   [
+    "-d",
+    "only show repeated lines"
+   ],
+   [
+    "-u",
+    "only show lines that appear once"
+   ],
+   [
+    "-i",
+    "ignore case"
+   ]
+  ],
+  "examples": [
+   [
+    "sort access.log | uniq -c | sort -rn | head",
+    "most common lines"
+   ],
+   [
+    "cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head",
+    "top visitor IPs"
+   ]
+  ],
+  "keywords": [
+   "duplicates",
+   "count repeats"
+  ],
+  "see": [
+   "sort"
+  ]
+ },
+ {
+  "name": "uptime",
+  "category": "System info",
+  "summary": "how long the system has run and its load",
+  "usage": "uptime [-p]",
+  "about": "The three load numbers are 1, 5 and 15-minute averages. Above your CPU count means work is waiting.",
+  "options": [
+   [
+    "-p",
+    "pretty: 'up 3 days, 2 hours'"
+   ],
+   [
+    "-s",
+    "the start time"
+   ]
+  ],
+  "examples": [
+   [
+    "uptime",
+    "load average"
+   ]
+  ],
+  "keywords": [
+   "load average",
+   "how long running"
+  ],
+  "see": [
+   "top",
+   "nproc"
+  ]
+ },
+ {
+  "name": "useradd",
+  "category": "Users",
+  "summary": "create a user account (low-level)",
+  "usage": "sudo useradd [options] name",
+  "options": [
+   [
+    "-m",
+    "create a home folder"
+   ],
+   [
+    "-s /bin/bash",
+    "login shell"
+   ],
+   [
+    "-G g1,g2",
+    "extra groups"
+   ],
+   [
+    "-c 'Full Name'",
+    "a comment"
+   ],
+   [
+    "-r",
+    "a system account"
+   ],
+   [
+    "-e DATE",
+    "account expires on this date"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo useradd -m -s /bin/bash -G sudo ali",
+    "a normal user with sudo (Debian/Ubuntu)"
+   ],
+   [
+    "sudo passwd ali",
+    "then set the password"
+   ]
+  ],
+  "keywords": [
+   "add user",
+   "create user",
+   "new account"
+  ],
+  "aliases": [
+   "adduser"
+  ],
+  "see": [
+   "passwd",
+   "usermod",
+   "userdel"
+  ]
+ },
+ {
+  "name": "userdel",
+  "category": "Users",
+  "summary": "delete a user account",
+  "usage": "sudo userdel [-r] user",
+  "options": [
+   [
+    "-r",
+    "also delete their home folder and mail"
+   ],
+   [
+    "-f",
+    "force, even if logged in"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo userdel olduser",
+    "delete the account, keep the files"
+   ]
+  ],
+  "danger": "-r deletes the user's whole home folder with no undo.",
+  "keywords": [
+   "delete user",
+   "remove user"
+  ],
+  "aliases": [
+   "deluser"
+  ],
+  "see": [
+   "useradd"
+  ]
+ },
+ {
+  "name": "usermod",
+  "category": "Users",
+  "summary": "change a user account",
+  "usage": "sudo usermod [options] user",
+  "options": [
+   [
+    "-aG GROUP",
+    "add to a group (always use -a with -G, or other groups are removed)"
+   ],
+   [
+    "-L / -U",
+    "lock / unlock the account"
+   ],
+   [
+    "-s SHELL",
+    "change login shell"
+   ],
+   [
+    "-l NEW",
+    "rename the user"
+   ],
+   [
+    "-d DIR -m",
+    "move the home folder"
+   ],
+   [
+    "-e DATE",
+    "set an expiry date"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo usermod -aG docker $USER",
+    "allow Docker without sudo"
+   ],
+   [
+    "sudo usermod -L olduser",
+    "lock an account"
+   ]
+  ],
+  "keywords": [
+   "add to group",
+   "modify user",
+   "lock user"
+  ],
+  "see": [
+   "useradd",
+   "groups",
+   "id"
+  ]
+ },
+ {
+  "name": "vim",
+  "category": "Text",
+  "summary": "a powerful text editor (vi)",
+  "usage": "vim file",
+  "about": "Vim starts in command mode. Press i to type, Esc to stop typing. Then :w save, :q quit, :wq save and quit, :q! quit without saving, /word search, u undo, dd delete line.",
+  "options": [
+   [
+    "+N",
+    "open at line N"
+   ],
+   [
+    "-R",
+    "read-only"
+   ],
+   [
+    "-d a b",
+    "compare two files"
+   ]
+  ],
+  "examples": [
+   [
+    "vim /etc/fstab",
+    "edit fstab"
+   ],
+   [
+    "vimtutor",
+    "a 30-minute built-in lesson"
+   ]
+  ],
+  "keywords": [
+   "edit file",
+   "vi",
+   "exit vim",
+   "quit vim"
+  ],
+  "aliases": [
+   "vi",
+   "vimtutor"
+  ],
+  "see": [
+   "nano"
+  ]
+ },
+ {
+  "name": "visudo",
+  "category": "Users",
+  "summary": "safely edit the sudo rules",
+  "usage": "sudo visudo [-f file]",
+  "about": "Checks the file before saving, so a mistake cannot lock everyone out of sudo. Put your own rules in /etc/sudoers.d/ files.",
+  "options": [
+   [
+    "-f FILE",
+    "edit a file in /etc/sudoers.d"
+   ],
+   [
+    "-c",
+    "only check the files"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo visudo -f /etc/sudoers.d/deploy",
+    "add a rule in its own file"
+   ]
+  ],
+  "keywords": [
+   "sudoers",
+   "sudo rules"
+  ],
+  "see": [
+   "sudo"
+  ]
+ },
+ {
+  "name": "vmstat",
+  "category": "Memory",
+  "summary": "memory, swap, CPU and disk activity over time",
+  "usage": "vmstat [delay] [count]",
+  "options": [
+   [
+    "1 5",
+    "every second, 5 times"
+   ],
+   [
+    "-w",
+    "wide output"
+   ],
+   [
+    "-s",
+    "memory statistics table"
+   ]
+  ],
+  "examples": [
+   [
+    "vmstat 1 10",
+    "watch for swapping (si/so columns) or waiting on disk (wa)"
+   ]
+  ],
+  "keywords": [
+   "performance",
+   "swap activity"
+  ],
+  "see": [
+   "free",
+   "iostat"
+  ]
+ },
+ {
+  "name": "watch",
+  "category": "Shell",
+  "summary": "run a command again every few seconds",
+  "usage": "watch [options] command",
+  "options": [
+   [
+    "-n N",
+    "every N seconds (default 2)"
+   ],
+   [
+    "-d",
+    "highlight changes"
+   ]
+  ],
+  "examples": [
+   [
+    "watch -n 1 'df -h /'",
+    "watch disk space while copying"
+   ],
+   [
+    "watch -d free -h",
+    "watch memory"
+   ]
+  ],
+  "keywords": [
+   "repeat",
+   "monitor",
+   "refresh"
+  ],
+  "see": [
+   "top"
+  ]
+ },
+ {
+  "name": "wc",
+  "category": "Text",
+  "summary": "count lines, words and bytes",
+  "usage": "wc [options] file...",
+  "options": [
+   [
+    "-l",
+    "lines"
+   ],
+   [
+    "-w",
+    "words"
+   ],
+   [
+    "-c",
+    "bytes"
+   ],
+   [
+    "-m",
+    "characters"
+   ]
+  ],
+  "examples": [
+   [
+    "wc -l access.log",
+    "how many lines?"
+   ],
+   [
+    "ls | wc -l",
+    "how many files here?"
+   ]
+  ],
+  "keywords": [
+   "count lines",
+   "word count"
+  ],
+  "see": [
+   "grep"
+  ]
+ },
+ {
+  "name": "wget",
+  "category": "Network",
+  "summary": "download files from the web",
+  "usage": "wget [options] URL",
+  "options": [
+   [
+    "-c",
+    "continue a broken download"
+   ],
+   [
+    "-O FILE",
+    "save as FILE"
+   ],
+   [
+    "-q",
+    "quiet"
+   ],
+   [
+    "-b",
+    "in the background"
+   ],
+   [
+    "-r -np",
+    "download a folder recursively, not going up"
+   ],
+   [
+    "--limit-rate=1m",
+    "limit speed"
+   ],
+   [
+    "-i FILE",
+    "download every URL in a list"
+   ]
+  ],
+  "examples": [
+   [
+    "wget -c https://example.com/big.iso",
+    "download, resuming if it breaks"
+   ]
+  ],
+  "keywords": [
+   "download"
+  ],
+  "see": [
+   "curl"
+  ]
+ },
+ {
+  "name": "which",
+  "category": "Shell",
+  "summary": "show which program file a command runs",
+  "usage": "which command",
+  "options": [
+   [
+    "-a",
+    "all matches in PATH"
+   ]
+  ],
+  "examples": [
+   [
+    "which python3",
+    "where is python3?"
+   ],
+   [
+    "type -a ls",
+    "also shows aliases and builtins"
+   ]
+  ],
+  "keywords": [
+   "where is command",
+   "path of program"
+  ],
+  "aliases": [
+   "type",
+   "whereis",
+   "command"
+  ],
+  "see": [
+   "export"
+  ]
+ },
+ {
+  "name": "who",
+  "category": "Users",
+  "summary": "show who is logged in",
+  "usage": "who [options]",
+  "options": [
+   [
+    "-b",
+    "time of last boot"
+   ],
+   [
+    "-a",
+    "everything"
+   ]
+  ],
+  "examples": [
+   [
+    "who",
+    "who is logged in now"
+   ],
+   [
+    "w",
+    "who is logged in and what they are doing"
+   ]
+  ],
+  "keywords": [
+   "logged in users"
+  ],
+  "aliases": [
+   "w",
+   "users"
+  ],
+  "see": [
+   "last"
+  ]
+ },
+ {
+  "name": "whoami",
+  "category": "Users",
+  "summary": "print your user name",
+  "usage": "whoami",
+  "options": [],
+  "examples": [
+   [
+    "whoami",
+    "which user am I?"
+   ]
+  ],
+  "keywords": [
+   "current user"
+  ],
+  "see": [
+   "id",
+   "who"
+  ]
+ },
+ {
+  "name": "xargs",
+  "category": "Text",
+  "summary": "run a command on a list of names from input",
+  "usage": "command | xargs [options] command",
+  "options": [
+   [
+    "-0",
+    "names are separated by null bytes (pair with find -print0)"
+   ],
+   [
+    "-n N",
+    "N names per run"
+   ],
+   [
+    "-P N",
+    "run N at the same time"
+   ],
+   [
+    "-I {}",
+    "put each name where {} is"
+   ],
+   [
+    "-r",
+    "do nothing if the list is empty"
+   ]
+  ],
+  "examples": [
+   [
+    "find . -name '*.log' -print0 | xargs -0 rm -f",
+    "delete many files safely"
+   ],
+   [
+    "cat urls.txt | xargs -n1 -P4 curl -sO",
+    "download 4 at a time"
+   ]
+  ],
+  "keywords": [
+   "batch",
+   "many files",
+   "parallel"
+  ],
+  "see": [
+   "find"
+  ]
+ },
+ {
+  "name": "zip",
+  "category": "Archives",
+  "summary": "make and open .zip files",
+  "usage": "zip [options] archive.zip files | unzip archive.zip",
+  "options": [
+   [
+    "-r",
+    "include folders"
+   ],
+   [
+    "-e",
+    "password-protect"
+   ],
+   [
+    "-9",
+    "best compression"
+   ],
+   [
+    "unzip -l",
+    "list contents"
+   ],
+   [
+    "unzip -d DIR",
+    "extract into DIR"
+   ],
+   [
+    "unzip -o",
+    "overwrite without asking"
+   ]
+  ],
+  "examples": [
+   [
+    "zip -r project.zip project/",
+    "zip a folder"
+   ],
+   [
+    "unzip files.zip -d files",
+    "unzip into a folder"
+   ]
+  ],
+  "install": {
+   "debian": "sudo apt install zip unzip",
+   "rhel": "sudo dnf install zip unzip",
+   "arch": "sudo pacman -S zip unzip",
+   "suse": "sudo zypper install zip unzip"
+  },
+  "keywords": [
+   "zip",
+   "unzip",
+   "compress",
+   "extract"
+  ],
+  "aliases": [
+   "unzip",
+   "7z",
+   "unrar"
+  ],
+  "see": [
+   "tar"
+  ]
+ },
+ {
+  "name": "zypper",
+  "category": "Packages",
+  "summary": "install and update software (openSUSE)",
+  "usage": "sudo zypper [command] [package...]",
+  "subcommands": [
+   [
+    "refresh",
+    "refresh repositories"
+   ],
+   [
+    "update",
+    "install updates"
+   ],
+   [
+    "dup",
+    "distribution upgrade (Tumbleweed)"
+   ],
+   [
+    "install",
+    "install"
+   ],
+   [
+    "remove",
+    "uninstall"
+   ],
+   [
+    "search",
+    "search"
+   ],
+   [
+    "info",
+    "package details"
+   ]
+  ],
+  "options": [
+   [
+    "-n",
+    "non-interactive"
+   ]
+  ],
+  "examples": [
+   [
+    "sudo zypper refresh && sudo zypper update",
+    "update openSUSE Leap"
+   ],
+   [
+    "sudo zypper dup",
+    "update Tumbleweed"
+   ]
+  ],
+  "keywords": [
+   "opensuse",
+   "suse",
+   "package manager"
+  ],
+  "see": []
+ }
+]
