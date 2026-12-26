@@ -2,6 +2,7 @@
 
 [![tests](https://github.com/ikramarshad/linux_doctor/actions/workflows/tests.yml/badge.svg)](https://github.com/ikramarshad/linux_doctor/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/ikramarshad)
 
 **An offline Linux expert for your terminal.** Paste an error and it tells you why it happened and how to fix it, step by step. Ask a question in plain words and it gives you the commands. Type a command and it explains every option and warns you before you break something.
 
@@ -20,6 +21,7 @@
 - [Supported systems](#supported-systems)
 - [How it works](#how-it-works)
 - [Contributing](#contributing)
+- [Support](#support)
 - [License and credits](#license-and-credits)
 
 ## Install
@@ -114,6 +116,10 @@ python tests/py2_check.py          # also on Python 2, if you have it
 ```
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md). Security reports: see [SECURITY.md](SECURITY.md).
+
+## Support
+
+Linux Doctor is free and open source. If it saved you time, you can support its development on [GitHub Sponsors](https://github.com/sponsors/ikramarshad) ❤ (one-time from $3 or monthly from $2). Sending a new error message with its fix, or telling a friend about it, helps just as much.
 
 ## License and credits
 
