@@ -23,6 +23,7 @@ jobs:
       - run: sh tools/build.sh && ./dist/ldoc --no-color check
 
   red-hat:
+    name: red-hat (${{ matrix.image }})
     # Each image tests the Python that ships with that release:
     # CentOS 6 = 2.6, CentOS 7 = 2.7, Rocky 9 = 3.9, AlmaLinux 10 = 3.12.
     runs-on: ubuntu-latest
